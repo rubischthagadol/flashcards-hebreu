@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- FICHIER GÉNÉRÉ — ne pas éditer. Source : src/portail/. -->
-<html lang="fr" data-charte="plaque-emaillee">
+<html lang="fr" data-charte="plaque-emaillee" data-page="portail">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -51,7 +51,7 @@ function chartesPose(slug) {
   document.dispatchEvent(new Event('charte-changee'));
 }
 // Au chargement, @CHARTE précède le <style> : chartesMetas() lit un --bg vide et sort ; les metas
-// suivent au DOMContentLoaded.
+// suivent au DOMContentLoaded, et au carnet dès l'appel qui suit son <style> (src/carnet/tete.html).
 chartesPose(chartesLue());
 addEventListener('pageshow', function (e) { if (e.persisted) chartesPose(chartesLue()); });
 addEventListener('storage', function (e) {
@@ -61,15 +61,16 @@ document.addEventListener('DOMContentLoaded', chartesMetas);
 try {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', chartesMetas);
 } catch (e) { /* matchMedia sans addEventListener : les metas suivent le chargement seul */ }
-// Le sélecteur de chartes : dans chaque montage [data-chartes] (le portail, les Réglages avancés),
+// Le sélecteur de chartes : dans chaque montage [data-chartes] (le portail, les Réglages avancés, la
+// page /dico de Kafekar),
 // un menu déroulant « Thème » : le bouton .chartes-bouton ouvre le groupe, qui tient une vignette par
-// charte visible du registre (CHARTES.choix) ; Échap, un clic hors du montage et un choix le
-// referment (chartesMenu). Une vignette est un hôte
+// charte visible du registre (CHARTES.choix) ; Échap (écouté sur le document), un clic hors du
+// montage, le focus qui en sort et un choix le referment (chartesMenu). Une vignette est un hôte
 // <charte-vignette data-charte="<liste>"> : les jetons de sa charte l'atteignent par les blocs du
 // registre ; son ombre ouverte porte la feuille VIGNETTE (src/chartes/vignette.css, posée par le
 // build) et un bouton pressé quand sa charte est la courante. Sans attachShadow, ou à moins de deux
 // chartes visibles, le montage reste caché. chartesChoisis() écrit la clé (si l'écriture lève, la charte ne vaut que pour la page ouverte) et pose la charte.
-var VIGNETTE = "/* La vignette d'une charte, dans l'ombre de son hôte <charte-vignette> (src/chartes/selecteur.js) :\n   les jetons seuls de sa charte, que le bloc du registre pose sur l'hôte ; `all:initial` coupe ce\n   que la page ferait hériter (`direction`, que `all` n'atteint pas, est reposée). Quand son bouton a\n   le focus, l'hôte prend `:focus` et `:focus-within` (jamais `:focus-visible`) : l'`!important` du\n   contour tient tout contour de page loin de lui. Tailles en px : un `rem` suivrait <html> jusqu'ici\n   (piège n°3). Ni transition ni animation. Une ligne de la liste du menu : l'échantillon, puis le nom. */\n:host{all:initial;direction:ltr;display:block;min-width:0}\n:host{outline:none!important;outline-offset:0!important}\nbutton{\n  -webkit-appearance:none; appearance:none;\n  box-sizing:border-box; display:flex; flex-direction:row; align-items:center; gap:10px;\n  width:100%; margin:0; padding:8px;\n  background:var(--bg); color:var(--ink);\n  border:3px solid transparent; border-radius:var(--rayon-panneau-12);\n  font-size:13px; line-height:1.25; text-align:start; cursor:pointer;\n}\nbutton[aria-pressed=\"true\"]{ border-color:var(--gold); }\nbutton:focus{ outline:none; }\nbutton:focus-visible{ outline:3px solid var(--ink); outline-offset:-3px; }\n.echantillon{\n  box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:4px;\n  flex:none; width:56px; padding:4px 6px 6px;\n  background:var(--card); border:1px solid var(--card-edge);\n  border-radius:var(--rayon-carte); box-shadow:var(--ombre-carte);\n}\n.alef{\n  display:block; font-family:var(--fonte-hebreu); font-weight:var(--graisse-hebreu);\n  font-size:22px; line-height:1.1; color:var(--gold);\n}\n.barre{ display:block; width:100%; height:6px; background:var(--gold); border-radius:var(--rayon-commande); }\n.nom{\n  display:block; font-family:var(--fonte-ui); font-weight:var(--graisse-titre);\n  text-transform:var(--casse-section); letter-spacing:var(--interlettre-section);\n  color:var(--ink); overflow-wrap:anywhere;\n}\n";
+var VIGNETTE = "/* La vignette d'une charte, dans l'ombre de son hôte <charte-vignette> (src/chartes/selecteur.js) :\n   les jetons seuls de sa charte, que le bloc du registre pose sur l'hôte ; `all:initial` coupe ce\n   que la page ferait hériter (`direction`, que `all` n'atteint pas, est reposée). Quand son bouton a\n   le focus, l'hôte prend `:focus` et `:focus-within` (jamais `:focus-visible`) : l'`!important` du\n   contour tient tout contour de page loin de lui. Tailles en px : un `rem` suivrait <html> jusqu'ici\n   (piège n°3). Ni transition ni animation. Une ligne de la liste du menu : l'échantillon, puis le nom.\n   En couleurs forcées, seule la vignette courante garde son bord (la règle de la fin). */\n:host{all:initial;direction:ltr;display:block;min-width:0}\n:host{outline:none!important;outline-offset:0!important}\nbutton{\n  -webkit-appearance:none; appearance:none;\n  box-sizing:border-box; display:flex; flex-direction:row; align-items:center; gap:10px;\n  width:100%; margin:0; padding:8px;\n  background:var(--bg); color:var(--ink);\n  border:3px solid transparent; border-radius:var(--rayon-panneau-12);\n  font-size:13px; line-height:1.25; text-align:start; cursor:pointer;\n}\nbutton[aria-pressed=\"true\"]{ border-color:var(--gold); }\nbutton:focus{ outline:none; }\nbutton:focus-visible{ outline:3px solid var(--ink); outline-offset:-3px; }\n.echantillon{\n  box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:4px;\n  flex:none; width:56px; padding:4px 6px 6px;\n  background:var(--card); border:1px solid var(--card-edge);\n  border-radius:var(--rayon-carte); box-shadow:var(--ombre-carte);\n}\n.alef{\n  display:block; font-family:var(--fonte-hebreu); font-weight:var(--graisse-hebreu);\n  font-size:22px; line-height:1.1; color:var(--gold);\n}\n.barre{ display:block; width:100%; height:6px; background:var(--gold); border-radius:var(--rayon-commande); }\n.nom{\n  display:block; font-family:var(--fonte-ui); font-weight:var(--graisse-titre);\n  text-transform:var(--casse-section); letter-spacing:var(--interlettre-section);\n  color:var(--ink); overflow-wrap:anywhere;\n}\n/* C-19 : en couleurs forcées, le bord transparent devient visible sur chaque vignette ; seule la\n   courante le garde. Aucune couleur système, que la garde de désincrustation refuse (piège n°5) ;\n   11 px = 8 + 3 : la taille ne bouge pas. */\n@media (forced-colors: active){\n  button:not([aria-pressed=\"true\"]){ border-style:none; padding:11px; }\n}\n";
 function chartesChoisis(slug) {
   try {
     localStorage.setItem(CHARTES.cle, slug);
@@ -103,8 +104,17 @@ function chartesMenu(montage, bouton, groupe) {
   groupe.addEventListener('click', function (e) {
     if (e.target.localName === 'charte-vignette') { ouvre(false); bouton.focus(); }
   });
-  montage.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !groupe.hidden) { ouvre(false); bouton.focus(); }
+  // Le focus qui sort du montage ferme la liste et va où il va. Un focusout sans relatedTarget ne
+  // ferme pas : Safari ne donne pas le focus à un bouton cliqué, et le clic au dehors s'en charge.
+  montage.addEventListener('focusout', function (e) {
+    if (!groupe.hidden && e.relatedTarget && !montage.contains(e.relatedTarget)) ouvre(false);
+  });
+  // Échap, d'où que vienne la touche ; le focus ne revient au bouton que s'il était dans le montage.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || groupe.hidden) return;
+    var dedans = montage.contains(document.activeElement);
+    ouvre(false);
+    if (dedans) bouton.focus();
   });
   document.addEventListener('click', function (e) {
     if (!groupe.hidden && !montage.contains(e.target)) ouvre(false);
@@ -182,7 +192,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --ombre-action:none;
   --fonte-hebreu:'Tel Aviv Modernist','Assistant',sans-serif;
   --fonte-ui:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
   --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-translit:'Assistant',sans-serif;
   --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive;
   --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700;
@@ -194,6 +206,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --graisse-hebreu:400;
   --graisse-cursive:300;
   --graisse-texte:400;
+  --graisse-titre-section:700;
   --interlettre-titre:.01em;
   --interlettre-action:.01em;
   --interlettre-section:.12em;
@@ -202,6 +215,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --interlettre-rubrique:.1em;
   --interlettre-sortie:.02em;
   --interlettre-verset:.04em;
+  --interlettre-sous-titre:.02em;
   --casse-section:uppercase;
   --casse-surtitre:uppercase;
   --casse-categorie:uppercase;
@@ -211,6 +225,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --rayon-panneau-12:8px;
   --rayon-commande:8px;
   --rayon-section:8px;
+  --rayon-panneau-10:8px;
   --rayon-case-4:4px;
   --rayon-case-9:8px;
   --rayon-case-10:8px;
@@ -244,7 +259,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --ombre-action:none;
   --fonte-hebreu:'Tel Aviv Modernist','Assistant',sans-serif;
   --fonte-ui:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
   --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-translit:'Assistant',sans-serif;
   --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive;
   --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700;
@@ -256,6 +273,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --graisse-hebreu:400;
   --graisse-cursive:300;
   --graisse-texte:400;
+  --graisse-titre-section:700;
   --interlettre-titre:.01em;
   --interlettre-action:.01em;
   --interlettre-section:.12em;
@@ -264,6 +282,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --interlettre-rubrique:.1em;
   --interlettre-sortie:.02em;
   --interlettre-verset:.04em;
+  --interlettre-sous-titre:.02em;
   --casse-section:uppercase;
   --casse-surtitre:uppercase;
   --casse-categorie:uppercase;
@@ -273,6 +292,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --rayon-panneau-12:8px;
   --rayon-commande:8px;
   --rayon-section:8px;
+  --rayon-panneau-10:8px;
   --rayon-case-4:4px;
   --rayon-case-9:8px;
   --rayon-case-10:8px;
@@ -291,13 +311,14 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --sur-or:#e9e4d8; --sur-rouge:#e9e4d8; --sur-vert:#e9e4d8;
   --ombre-carte:none; --voile-sombre:transparent; --ombre-action:none;
   --fonte-hebreu:'Tel Aviv Modernist','Assistant',sans-serif; --fonte-ui:'Tel Aviv Modernist','Assistant',sans-serif;
-  --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
+  --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif; --fonte-translit:'Assistant',sans-serif; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700; --graisse-action:700; --graisse-accent:700; --graisse-commande:700; --graisse-etiquette:700;
-  --graisse-vedette-fr:700; --graisse-hebreu:400; --graisse-cursive:300; --graisse-texte:400;
+  --graisse-vedette-fr:700; --graisse-hebreu:400; --graisse-cursive:300; --graisse-texte:400; --graisse-titre-section:700;
   --interlettre-titre:.01em; --interlettre-action:.01em; --interlettre-section:.12em; --interlettre-surtitre:.14em;
-  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em;
+  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em; --interlettre-sous-titre:.02em;
   --casse-section:uppercase; --casse-surtitre:uppercase; --casse-categorie:uppercase; --casse-rubrique:uppercase;
-  --rayon-carte:8px; --rayon-panneau-14:8px; --rayon-panneau-12:8px; --rayon-commande:8px; --rayon-section:8px;
+  --rayon-carte:8px; --rayon-panneau-14:8px; --rayon-panneau-12:8px; --rayon-commande:8px; --rayon-section:8px; --rayon-panneau-10:8px;
   --rayon-case-4:4px; --rayon-case-9:8px; --rayon-case-10:8px; --rayon-case-11:8px; --rayon-case-12:8px;
   --rayon-pilule:8px; --rayon-rond:50%;
 }
@@ -313,8 +334,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 :root[data-charte~="plaque-emaillee"]{color-scheme:light;}
 @media (prefers-color-scheme: dark){:root[data-charte~="plaque-emaillee"]{color-scheme:dark;}}
 [data-charte~="balcons-partout"]{
-  --rayon-carte:0 56px 56px 0; --rayon-panneau-14:0 40px 40px 0; --rayon-panneau-12:0 40px 40px 0;
+  --rayon-carte:0 56px 56px 0; --rayon-panneau-14:0 40px 40px 0; --rayon-panneau-12:0 40px 40px 0; --rayon-panneau-10:0 40px 40px 0;
   --rayon-commande:0 26px 26px 0;
+  --fonte-texte:'Tel Aviv Modernist','Assistant',sans-serif;
 }
 [data-charte~="nuit"]{
   --bg:#12181f; --bg2:#161e28; --card:#1a222b; --card-edge:#2c3844;
@@ -324,14 +346,15 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --sur-or:#1a1206; --sur-rouge:#1a0d0a; --sur-vert:#0a1a0f;
   --ombre-carte:0 20px 50px -22px #000, inset 0 1px 0 rgba(255,255,255,.03);
   --voile-sombre:rgba(0,0,0,.18); --ombre-action:0 6px 18px -8px var(--gold);
-  --fonte-hebreu:'Frank Ruhl Libre','David Libre','Times New Roman',serif; --fonte-ui:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
-  --fonte-mono:'JetBrains Mono','Courier New',monospace; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-hebreu:'Frank Ruhl Libre','Assistant','David Libre','Times New Roman',serif; --fonte-ui:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
+  --fonte-mono:'JetBrains Mono','Assistant','Courier New',monospace; --fonte-translit:'JetBrains Mono','Assistant','Courier New',monospace; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700; --graisse-action:700; --graisse-accent:700; --graisse-commande:600; --graisse-etiquette:600;
-  --graisse-vedette-fr:600; --graisse-hebreu:500; --graisse-cursive:300; --graisse-texte:400;
+  --graisse-vedette-fr:600; --graisse-hebreu:500; --graisse-cursive:300; --graisse-texte:400; --graisse-titre-section:500;
   --interlettre-titre:.01em; --interlettre-action:.01em; --interlettre-section:.12em; --interlettre-surtitre:.14em;
-  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em;
+  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em; --interlettre-sous-titre:.02em;
   --casse-section:uppercase; --casse-surtitre:uppercase; --casse-categorie:uppercase; --casse-rubrique:uppercase;
-  --rayon-carte:20px; --rayon-panneau-14:14px; --rayon-panneau-12:12px; --rayon-commande:12px; --rayon-section:16px;
+  --rayon-carte:20px; --rayon-panneau-14:14px; --rayon-panneau-12:12px; --rayon-commande:12px; --rayon-section:16px; --rayon-panneau-10:10px;
   --rayon-case-4:4px; --rayon-case-9:9px; --rayon-case-10:10px; --rayon-case-11:11px; --rayon-case-12:12px;
   --rayon-pilule:999px; --rayon-rond:50%;
 }
@@ -438,10 +461,15 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 :root[data-charte~="plaque-emaillee"] .ex-toggle[aria-expanded="true"]{ color:var(--gold); }
 :root[data-charte~="plaque-emaillee"] .hebkb button:active{ background:var(--gold); color:var(--sur-or); }
 :root[data-charte~="plaque-emaillee"] .door:hover{ border-color:var(--gold); }
+:root[data-charte~="plaque-emaillee"][data-page="carnet"]{ --colonne-large:61rem; }
+:root[data-charte~="plaque-emaillee"][data-page="carnet"] body > header{ border-bottom:0; }
 :root[data-charte~="balcons-partout"] .door{ padding-inline-end:40px; }
 :root[data-charte~="balcons-partout"] .review-card{ padding-inline-end:32px; }
 :root[data-charte~="balcons-partout"] .speak-btn{ right:32px; top:24px; }
 :root[data-charte~="balcons-partout"] .face .eyebrow{ margin-top:8px; }
+:root[data-charte~="balcons-partout"][data-page="carnet"] .example{ padding-inline-end:24px; }
+:root[data-charte~="balcons-partout"][data-page="carnet"] .attention{ padding-inline-end:29px; }
+:root[data-charte~="balcons-partout"][data-page="carnet"] .tip{ padding-inline-end:21px; }
 :root[data-charte~="nuit"] body{ background:radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg) 70%); }
 :root[data-charte~="nuit"] .panel{ background:linear-gradient(180deg, var(--card), var(--bg2)); }
 :root[data-charte~="nuit"] .start{ background:linear-gradient(180deg, var(--gold-soft), var(--gold)); }
@@ -457,6 +485,8 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 :root[data-charte~="nuit"] .mastery .mbar > span{ background:linear-gradient(90deg,var(--gold),var(--gold-soft)); }
 :root[data-charte~="nuit"] .door{ background:linear-gradient(160deg, var(--card), var(--bg2)); }
 :root[data-charte~="nuit"] .chip[aria-pressed="true"] .n{ opacity:.8; }
+:root[data-charte~="nuit"][data-page="carnet"] body{ background:radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg) 70%) fixed; }
+:root[data-charte~="nuit"][data-page="carnet"] h2::after{ background:linear-gradient(90deg, var(--line), transparent); }
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   ::selection{ background:rgba(var(--gold-rgb),.30); color:var(--ink); }

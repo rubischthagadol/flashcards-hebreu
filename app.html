@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- FICHIER GÉNÉRÉ — ne pas éditer. Source : src/app/. -->
-<html lang="fr" data-charte="plaque-emaillee">
+<html lang="fr" data-charte="plaque-emaillee" data-page="app">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -52,7 +52,7 @@ function chartesPose(slug) {
   document.dispatchEvent(new Event('charte-changee'));
 }
 // Au chargement, @CHARTE précède le <style> : chartesMetas() lit un --bg vide et sort ; les metas
-// suivent au DOMContentLoaded.
+// suivent au DOMContentLoaded, et au carnet dès l'appel qui suit son <style> (src/carnet/tete.html).
 chartesPose(chartesLue());
 addEventListener('pageshow', function (e) { if (e.persisted) chartesPose(chartesLue()); });
 addEventListener('storage', function (e) {
@@ -62,15 +62,16 @@ document.addEventListener('DOMContentLoaded', chartesMetas);
 try {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', chartesMetas);
 } catch (e) { /* matchMedia sans addEventListener : les metas suivent le chargement seul */ }
-// Le sélecteur de chartes : dans chaque montage [data-chartes] (le portail, les Réglages avancés),
+// Le sélecteur de chartes : dans chaque montage [data-chartes] (le portail, les Réglages avancés, la
+// page /dico de Kafekar),
 // un menu déroulant « Thème » : le bouton .chartes-bouton ouvre le groupe, qui tient une vignette par
-// charte visible du registre (CHARTES.choix) ; Échap, un clic hors du montage et un choix le
-// referment (chartesMenu). Une vignette est un hôte
+// charte visible du registre (CHARTES.choix) ; Échap (écouté sur le document), un clic hors du
+// montage, le focus qui en sort et un choix le referment (chartesMenu). Une vignette est un hôte
 // <charte-vignette data-charte="<liste>"> : les jetons de sa charte l'atteignent par les blocs du
 // registre ; son ombre ouverte porte la feuille VIGNETTE (src/chartes/vignette.css, posée par le
 // build) et un bouton pressé quand sa charte est la courante. Sans attachShadow, ou à moins de deux
 // chartes visibles, le montage reste caché. chartesChoisis() écrit la clé (si l'écriture lève, la charte ne vaut que pour la page ouverte) et pose la charte.
-var VIGNETTE = "/* La vignette d'une charte, dans l'ombre de son hôte <charte-vignette> (src/chartes/selecteur.js) :\n   les jetons seuls de sa charte, que le bloc du registre pose sur l'hôte ; `all:initial` coupe ce\n   que la page ferait hériter (`direction`, que `all` n'atteint pas, est reposée). Quand son bouton a\n   le focus, l'hôte prend `:focus` et `:focus-within` (jamais `:focus-visible`) : l'`!important` du\n   contour tient tout contour de page loin de lui. Tailles en px : un `rem` suivrait <html> jusqu'ici\n   (piège n°3). Ni transition ni animation. Une ligne de la liste du menu : l'échantillon, puis le nom. */\n:host{all:initial;direction:ltr;display:block;min-width:0}\n:host{outline:none!important;outline-offset:0!important}\nbutton{\n  -webkit-appearance:none; appearance:none;\n  box-sizing:border-box; display:flex; flex-direction:row; align-items:center; gap:10px;\n  width:100%; margin:0; padding:8px;\n  background:var(--bg); color:var(--ink);\n  border:3px solid transparent; border-radius:var(--rayon-panneau-12);\n  font-size:13px; line-height:1.25; text-align:start; cursor:pointer;\n}\nbutton[aria-pressed=\"true\"]{ border-color:var(--gold); }\nbutton:focus{ outline:none; }\nbutton:focus-visible{ outline:3px solid var(--ink); outline-offset:-3px; }\n.echantillon{\n  box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:4px;\n  flex:none; width:56px; padding:4px 6px 6px;\n  background:var(--card); border:1px solid var(--card-edge);\n  border-radius:var(--rayon-carte); box-shadow:var(--ombre-carte);\n}\n.alef{\n  display:block; font-family:var(--fonte-hebreu); font-weight:var(--graisse-hebreu);\n  font-size:22px; line-height:1.1; color:var(--gold);\n}\n.barre{ display:block; width:100%; height:6px; background:var(--gold); border-radius:var(--rayon-commande); }\n.nom{\n  display:block; font-family:var(--fonte-ui); font-weight:var(--graisse-titre);\n  text-transform:var(--casse-section); letter-spacing:var(--interlettre-section);\n  color:var(--ink); overflow-wrap:anywhere;\n}\n";
+var VIGNETTE = "/* La vignette d'une charte, dans l'ombre de son hôte <charte-vignette> (src/chartes/selecteur.js) :\n   les jetons seuls de sa charte, que le bloc du registre pose sur l'hôte ; `all:initial` coupe ce\n   que la page ferait hériter (`direction`, que `all` n'atteint pas, est reposée). Quand son bouton a\n   le focus, l'hôte prend `:focus` et `:focus-within` (jamais `:focus-visible`) : l'`!important` du\n   contour tient tout contour de page loin de lui. Tailles en px : un `rem` suivrait <html> jusqu'ici\n   (piège n°3). Ni transition ni animation. Une ligne de la liste du menu : l'échantillon, puis le nom.\n   En couleurs forcées, seule la vignette courante garde son bord (la règle de la fin). */\n:host{all:initial;direction:ltr;display:block;min-width:0}\n:host{outline:none!important;outline-offset:0!important}\nbutton{\n  -webkit-appearance:none; appearance:none;\n  box-sizing:border-box; display:flex; flex-direction:row; align-items:center; gap:10px;\n  width:100%; margin:0; padding:8px;\n  background:var(--bg); color:var(--ink);\n  border:3px solid transparent; border-radius:var(--rayon-panneau-12);\n  font-size:13px; line-height:1.25; text-align:start; cursor:pointer;\n}\nbutton[aria-pressed=\"true\"]{ border-color:var(--gold); }\nbutton:focus{ outline:none; }\nbutton:focus-visible{ outline:3px solid var(--ink); outline-offset:-3px; }\n.echantillon{\n  box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:4px;\n  flex:none; width:56px; padding:4px 6px 6px;\n  background:var(--card); border:1px solid var(--card-edge);\n  border-radius:var(--rayon-carte); box-shadow:var(--ombre-carte);\n}\n.alef{\n  display:block; font-family:var(--fonte-hebreu); font-weight:var(--graisse-hebreu);\n  font-size:22px; line-height:1.1; color:var(--gold);\n}\n.barre{ display:block; width:100%; height:6px; background:var(--gold); border-radius:var(--rayon-commande); }\n.nom{\n  display:block; font-family:var(--fonte-ui); font-weight:var(--graisse-titre);\n  text-transform:var(--casse-section); letter-spacing:var(--interlettre-section);\n  color:var(--ink); overflow-wrap:anywhere;\n}\n/* C-19 : en couleurs forcées, le bord transparent devient visible sur chaque vignette ; seule la\n   courante le garde. Aucune couleur système, que la garde de désincrustation refuse (piège n°5) ;\n   11 px = 8 + 3 : la taille ne bouge pas. */\n@media (forced-colors: active){\n  button:not([aria-pressed=\"true\"]){ border-style:none; padding:11px; }\n}\n";
 function chartesChoisis(slug) {
   try {
     localStorage.setItem(CHARTES.cle, slug);
@@ -104,8 +105,17 @@ function chartesMenu(montage, bouton, groupe) {
   groupe.addEventListener('click', function (e) {
     if (e.target.localName === 'charte-vignette') { ouvre(false); bouton.focus(); }
   });
-  montage.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !groupe.hidden) { ouvre(false); bouton.focus(); }
+  // Le focus qui sort du montage ferme la liste et va où il va. Un focusout sans relatedTarget ne
+  // ferme pas : Safari ne donne pas le focus à un bouton cliqué, et le clic au dehors s'en charge.
+  montage.addEventListener('focusout', function (e) {
+    if (!groupe.hidden && e.relatedTarget && !montage.contains(e.relatedTarget)) ouvre(false);
+  });
+  // Échap, d'où que vienne la touche ; le focus ne revient au bouton que s'il était dans le montage.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || groupe.hidden) return;
+    var dedans = montage.contains(document.activeElement);
+    ouvre(false);
+    if (dedans) bouton.focus();
   });
   document.addEventListener('click', function (e) {
     if (!groupe.hidden && !montage.contains(e.target)) ouvre(false);
@@ -182,7 +192,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --ombre-action:none;
   --fonte-hebreu:'Tel Aviv Modernist','Assistant',sans-serif;
   --fonte-ui:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
   --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-translit:'Assistant',sans-serif;
   --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive;
   --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700;
@@ -194,6 +206,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --graisse-hebreu:400;
   --graisse-cursive:300;
   --graisse-texte:400;
+  --graisse-titre-section:700;
   --interlettre-titre:.01em;
   --interlettre-action:.01em;
   --interlettre-section:.12em;
@@ -202,6 +215,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --interlettre-rubrique:.1em;
   --interlettre-sortie:.02em;
   --interlettre-verset:.04em;
+  --interlettre-sous-titre:.02em;
   --casse-section:uppercase;
   --casse-surtitre:uppercase;
   --casse-categorie:uppercase;
@@ -211,6 +225,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --rayon-panneau-12:8px;
   --rayon-commande:8px;
   --rayon-section:8px;
+  --rayon-panneau-10:8px;
   --rayon-case-4:4px;
   --rayon-case-9:8px;
   --rayon-case-10:8px;
@@ -244,7 +259,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --ombre-action:none;
   --fonte-hebreu:'Tel Aviv Modernist','Assistant',sans-serif;
   --fonte-ui:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
   --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-translit:'Assistant',sans-serif;
   --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive;
   --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700;
@@ -256,6 +273,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --graisse-hebreu:400;
   --graisse-cursive:300;
   --graisse-texte:400;
+  --graisse-titre-section:700;
   --interlettre-titre:.01em;
   --interlettre-action:.01em;
   --interlettre-section:.12em;
@@ -264,6 +282,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --interlettre-rubrique:.1em;
   --interlettre-sortie:.02em;
   --interlettre-verset:.04em;
+  --interlettre-sous-titre:.02em;
   --casse-section:uppercase;
   --casse-surtitre:uppercase;
   --casse-categorie:uppercase;
@@ -273,6 +292,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --rayon-panneau-12:8px;
   --rayon-commande:8px;
   --rayon-section:8px;
+  --rayon-panneau-10:8px;
   --rayon-case-4:4px;
   --rayon-case-9:8px;
   --rayon-case-10:8px;
@@ -291,13 +311,14 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --sur-or:#e9e4d8; --sur-rouge:#e9e4d8; --sur-vert:#e9e4d8;
   --ombre-carte:none; --voile-sombre:transparent; --ombre-action:none;
   --fonte-hebreu:'Tel Aviv Modernist','Assistant',sans-serif; --fonte-ui:'Tel Aviv Modernist','Assistant',sans-serif;
-  --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
+  --fonte-mono:'Tel Aviv Modernist','Assistant',sans-serif; --fonte-translit:'Assistant',sans-serif; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700; --graisse-action:700; --graisse-accent:700; --graisse-commande:700; --graisse-etiquette:700;
-  --graisse-vedette-fr:700; --graisse-hebreu:400; --graisse-cursive:300; --graisse-texte:400;
+  --graisse-vedette-fr:700; --graisse-hebreu:400; --graisse-cursive:300; --graisse-texte:400; --graisse-titre-section:700;
   --interlettre-titre:.01em; --interlettre-action:.01em; --interlettre-section:.12em; --interlettre-surtitre:.14em;
-  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em;
+  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em; --interlettre-sous-titre:.02em;
   --casse-section:uppercase; --casse-surtitre:uppercase; --casse-categorie:uppercase; --casse-rubrique:uppercase;
-  --rayon-carte:8px; --rayon-panneau-14:8px; --rayon-panneau-12:8px; --rayon-commande:8px; --rayon-section:8px;
+  --rayon-carte:8px; --rayon-panneau-14:8px; --rayon-panneau-12:8px; --rayon-commande:8px; --rayon-section:8px; --rayon-panneau-10:8px;
   --rayon-case-4:4px; --rayon-case-9:8px; --rayon-case-10:8px; --rayon-case-11:8px; --rayon-case-12:8px;
   --rayon-pilule:8px; --rayon-rond:50%;
 }
@@ -313,8 +334,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 :root[data-charte~="plaque-emaillee"]{color-scheme:light;}
 @media (prefers-color-scheme: dark){:root[data-charte~="plaque-emaillee"]{color-scheme:dark;}}
 [data-charte~="balcons-partout"]{
-  --rayon-carte:0 56px 56px 0; --rayon-panneau-14:0 40px 40px 0; --rayon-panneau-12:0 40px 40px 0;
+  --rayon-carte:0 56px 56px 0; --rayon-panneau-14:0 40px 40px 0; --rayon-panneau-12:0 40px 40px 0; --rayon-panneau-10:0 40px 40px 0;
   --rayon-commande:0 26px 26px 0;
+  --fonte-texte:'Tel Aviv Modernist','Assistant',sans-serif;
 }
 [data-charte~="nuit"]{
   --bg:#12181f; --bg2:#161e28; --card:#1a222b; --card-edge:#2c3844;
@@ -324,14 +346,15 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   --sur-or:#1a1206; --sur-rouge:#1a0d0a; --sur-vert:#0a1a0f;
   --ombre-carte:0 20px 50px -22px #000, inset 0 1px 0 rgba(255,255,255,.03);
   --voile-sombre:rgba(0,0,0,.18); --ombre-action:0 6px 18px -8px var(--gold);
-  --fonte-hebreu:'Frank Ruhl Libre','David Libre','Times New Roman',serif; --fonte-ui:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
-  --fonte-mono:'JetBrains Mono','Courier New',monospace; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
+  --fonte-hebreu:'Frank Ruhl Libre','Assistant','David Libre','Times New Roman',serif; --fonte-ui:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
+  --fonte-texte:'Assistant','Arial Hebrew','Helvetica Neue',Arial,sans-serif;
+  --fonte-mono:'JetBrains Mono','Assistant','Courier New',monospace; --fonte-translit:'JetBrains Mono','Assistant','Courier New',monospace; --fonte-cursive:'Playpen Sans Hebrew','Segoe Script','Comic Sans MS',cursive; --fonte-accueil:'Tel Aviv Modernist','Assistant',sans-serif;
   --graisse-titre:700; --graisse-action:700; --graisse-accent:700; --graisse-commande:600; --graisse-etiquette:600;
-  --graisse-vedette-fr:600; --graisse-hebreu:500; --graisse-cursive:300; --graisse-texte:400;
+  --graisse-vedette-fr:600; --graisse-hebreu:500; --graisse-cursive:300; --graisse-texte:400; --graisse-titre-section:500;
   --interlettre-titre:.01em; --interlettre-action:.01em; --interlettre-section:.12em; --interlettre-surtitre:.14em;
-  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em;
+  --interlettre-categorie:.08em; --interlettre-rubrique:.1em; --interlettre-sortie:.02em; --interlettre-verset:.04em; --interlettre-sous-titre:.02em;
   --casse-section:uppercase; --casse-surtitre:uppercase; --casse-categorie:uppercase; --casse-rubrique:uppercase;
-  --rayon-carte:20px; --rayon-panneau-14:14px; --rayon-panneau-12:12px; --rayon-commande:12px; --rayon-section:16px;
+  --rayon-carte:20px; --rayon-panneau-14:14px; --rayon-panneau-12:12px; --rayon-commande:12px; --rayon-section:16px; --rayon-panneau-10:10px;
   --rayon-case-4:4px; --rayon-case-9:9px; --rayon-case-10:10px; --rayon-case-11:11px; --rayon-case-12:12px;
   --rayon-pilule:999px; --rayon-rond:50%;
 }
@@ -438,10 +461,15 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 :root[data-charte~="plaque-emaillee"] .ex-toggle[aria-expanded="true"]{ color:var(--gold); }
 :root[data-charte~="plaque-emaillee"] .hebkb button:active{ background:var(--gold); color:var(--sur-or); }
 :root[data-charte~="plaque-emaillee"] .door:hover{ border-color:var(--gold); }
+:root[data-charte~="plaque-emaillee"][data-page="carnet"]{ --colonne-large:61rem; }
+:root[data-charte~="plaque-emaillee"][data-page="carnet"] body > header{ border-bottom:0; }
 :root[data-charte~="balcons-partout"] .door{ padding-inline-end:40px; }
 :root[data-charte~="balcons-partout"] .review-card{ padding-inline-end:32px; }
 :root[data-charte~="balcons-partout"] .speak-btn{ right:32px; top:24px; }
 :root[data-charte~="balcons-partout"] .face .eyebrow{ margin-top:8px; }
+:root[data-charte~="balcons-partout"][data-page="carnet"] .example{ padding-inline-end:24px; }
+:root[data-charte~="balcons-partout"][data-page="carnet"] .attention{ padding-inline-end:29px; }
+:root[data-charte~="balcons-partout"][data-page="carnet"] .tip{ padding-inline-end:21px; }
 :root[data-charte~="nuit"] body{ background:radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg) 70%); }
 :root[data-charte~="nuit"] .panel{ background:linear-gradient(180deg, var(--card), var(--bg2)); }
 :root[data-charte~="nuit"] .start{ background:linear-gradient(180deg, var(--gold-soft), var(--gold)); }
@@ -457,6 +485,8 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 :root[data-charte~="nuit"] .mastery .mbar > span{ background:linear-gradient(90deg,var(--gold),var(--gold-soft)); }
 :root[data-charte~="nuit"] .door{ background:linear-gradient(160deg, var(--card), var(--bg2)); }
 :root[data-charte~="nuit"] .chip[aria-pressed="true"] .n{ opacity:.8; }
+:root[data-charte~="nuit"][data-page="carnet"] body{ background:radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg) 70%) fixed; }
+:root[data-charte~="nuit"][data-page="carnet"] h2::after{ background:linear-gradient(90deg, var(--line), transparent); }
 
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   ::selection{ background:rgba(var(--gold-rgb),.30); color:var(--ink); }
@@ -487,6 +517,12 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   }
   .brand .he{ color:var(--gold); }
   .tagline{ color:var(--ink-dim); font-size:.95rem; margin-top:1px; }
+  nav.navigation:not([hidden]){ display:flex; flex-wrap:wrap; justify-content:center; gap:0 1.25em; }
+  nav.navigation a{ color:var(--gold); }
+  nav.navigation a[aria-current="page"]{ color:var(--ink); text-decoration:none; font-weight:var(--graisse-etiquette); }
+  @media (pointer:coarse){
+    nav.navigation a{ display:inline-flex; align-items:center; min-height:44px; margin-block:-13px; }
+  }
 
   .panel{
     background:var(--card);
@@ -543,7 +579,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .sr-speak svg{ width:17px; height:17px; }
   .sr-body{ flex:1; min-width:0; }
   .sr-he{ font-family:var(--fonte-hebreu); font-size:1.3rem; direction:rtl; }
-  .sr-tr{ font-family:var(--fonte-mono); font-size:.84rem; color:var(--ink-dim); margin-inline-start:8px; }
+  .sr-tr{ font-family:var(--fonte-translit); font-size:.84rem; color:var(--ink-dim); margin-inline-start:8px; }
   .sr-fr{ color:var(--ink); font-size:.9rem; margin-top:1px; }
   .sr-cat{ flex:none; font-size:.76rem; text-transform:var(--casse-categorie); letter-spacing:var(--interlettre-categorie); color:var(--gold); border:1px solid var(--line); border-radius:var(--rayon-pilule); padding:3px 9px; white-space:nowrap; }
   .search-empty{ color:var(--ink-dim); font-size:.95rem; padding:10px 2px;
@@ -562,7 +598,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .srd-forms{ display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; direction:rtl; }
   .srd-f{ display:flex; align-items:baseline; gap:7px; }
   .srd-he{ font-family:var(--fonte-hebreu); font-size:1.15rem; direction:rtl; }
-  .srd-lbl{ font-family:var(--fonte-mono); font-size:.8rem; color:var(--ink-dim); direction:ltr; }
+  .srd-lbl{ font-family:var(--fonte-translit); font-size:.8rem; color:var(--ink-dim); direction:ltr; }
   .srd-note{ font-size:.8rem; color:var(--ink-dim); font-style:italic; margin-top:10px; direction:ltr; }
   .srd-note [lang="he"]{ color:var(--ink); } 
   .chips{ display:flex; flex-wrap:wrap; gap:7px; }
@@ -707,14 +743,15 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 
   .big-he{ font-family:var(--fonte-hebreu); font-size:3.6rem; line-height:1.15; direction:rtl; }
   .big-he.cursive{ font-family:var(--fonte-cursive); font-weight:var(--graisse-cursive); font-size:3.2rem; color:var(--gold-soft); }
-  .big-fr{ font-size:2.4rem; font-weight:var(--graisse-vedette-fr); font-family:var(--fonte-hebreu); overflow-wrap:anywhere; }
+  .big-fr{ font-size:2.4rem; font-weight:var(--graisse-vedette-fr); font-family:var(--fonte-texte); overflow-wrap:anywhere; }
   .big-he.phrase{ font-size:2.15rem; line-height:1.45; }
   .big-fr.phrase{ font-size:1.5rem; line-height:1.35; }
   @media (max-width:480px){ .big-he{ font-size:3.2rem; } .big-he.cursive{ font-size:2.8rem; } .big-fr{ font-size:2rem; } .big-he.phrase{ font-size:1.9rem; } .big-fr.phrase{ font-size:1.35rem; } }
-  .translit{ font-family:var(--fonte-mono); font-size:1.1rem; color:var(--ink-dim); margin-top:12px; direction:ltr; }
+  .translit{ font-family:var(--fonte-translit); font-size:.95rem; color:var(--ink-dim); margin-top:12px; direction:ltr; }
   .rappel{font-family:var(--fonte-hebreu);font-size:2.5rem;line-height:1.4;direction:rtl;margin-bottom:6px} .rappel.phrase{font-size:1.9rem;line-height:1.45} 
   .cursive-line{ font-family:var(--fonte-cursive); font-weight:var(--graisse-cursive); font-size:1.7rem; color:var(--gold-soft); direction:rtl; margin-top:8px; }
-  .note-line{ font-size:1rem; color:var(--ink-dim); margin-top:14px; max-width:90%; margin-inline:auto; font-style:italic; }
+  .note-line{ font-family:var(--fonte-texte); font-size:.95rem; color:var(--ink-dim); margin-top:14px; max-width:90%; margin-inline:auto; font-style:italic; }
+  .note-line span[lang="he"]{ font-family:var(--fonte-ui); }
   .note-line .nl-he{ font-family:var(--fonte-hebreu); font-size:1.25em; line-height:1.4; margin:2px 0; direction:rtl; font-style:normal; }
   .note-line [lang="he"]{ color:var(--ink); }
   .note-line .nl-fr + .nl-fr{ margin-top:2px; }
@@ -723,7 +760,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .ex-wrap{ margin-top:16px; }
   .ex-toggle{
     background:none; border:1px solid var(--line); border-radius:var(--rayon-case-10);
-    color:var(--ink-dim); font-family:var(--fonte-ui); font-size:.88rem;
+    color:var(--ink-dim); font-family:var(--fonte-ui); font-size:.95rem;
     padding:7px 14px; cursor:pointer; transition:border-color .15s ease, color .15s ease;
   }
   .ex-toggle:hover{ border-color:var(--gold); color:var(--gold); }
@@ -738,8 +775,8 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
     .ex-item .ex-speak{ grid-column:1; grid-row:2; justify-self:center; }
   }
   .ex-he{ font-family:var(--fonte-hebreu); font-size:1.5rem; line-height:1.45; direction:rtl; }
-  .ex-tr{ font-family:var(--fonte-mono); font-size:.8rem; color:var(--ink-dim); direction:ltr; margin-top:2px; }
-  .ex-fr{ font-family:var(--fonte-ui); font-size:.95rem; margin-top:2px; }
+  .ex-tr{ font-family:var(--fonte-translit); font-size:.95rem; color:var(--ink-dim); direction:ltr; margin-top:2px; }
+  .ex-fr{ font-family:var(--fonte-texte); font-size:.95rem; margin-top:2px; }
   .ex-speak{
     flex:0 0 auto; width:40px; height:40px; padding:9px; border-radius:var(--rayon-rond);
     border:1px solid var(--line); background:none; color:var(--ink-dim); cursor:pointer;
@@ -763,15 +800,17 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .srd-ex .ex-tr{ font-size:.76rem; margin-top:0; }
   .srd-ex .ex-fr{ font-size:.8rem; margin-top:0; }
   .srd-ex .ex-speak{ width:34px; height:34px; padding:7px; }
-  .forms-titre{ margin-top:18px; font-size:.75rem; color:var(--ink-dim); text-transform:var(--casse-surtitre); letter-spacing:var(--interlettre-surtitre); }
+  .forms-titre{ margin-top:18px; font-size:.95rem; color:var(--ink-dim); text-transform:var(--casse-surtitre); letter-spacing:var(--interlettre-surtitre); }
   .forms{
-    margin:18px auto 0; display:grid; grid-template-columns:repeat(3,auto); align-items:baseline;
-    gap:6px 14px; width:max-content; max-width:100%; direction:rtl;
+    margin:18px auto 0; display:grid; grid-template-columns:repeat(3,auto);
+    gap:0; width:max-content; max-width:100%; direction:rtl;
   }
+  .forms > *{ display:flex; flex-direction:column; justify-content:center; padding:3px 8px; border-bottom:1px solid var(--line); }
+  .forms > :nth-last-child(-n+3){ border-bottom:0; }
   .forms-titre + .forms{ margin-top:6px; }
   .forms .f-he{ font-family:var(--fonte-hebreu); font-size:1.7rem; line-height:1.2; text-align:right; }
-  .forms .f-tr{ font-size:.85rem; color:var(--ink-dim); direction:ltr; text-align:right; }
-  .forms .f-lbl{ font-size:.75rem; color:var(--ink-dim); direction:ltr; text-align:left; white-space:nowrap; text-transform:var(--casse-surtitre); letter-spacing:var(--interlettre-surtitre); }
+  .forms .f-tr{ font-family:var(--fonte-texte); font-size:.95rem; color:var(--ink-dim); direction:ltr; text-align:left; overflow-wrap:anywhere; }
+  .forms .f-lbl{ font-family:var(--fonte-texte); font-size:.95rem; color:var(--ink-dim); direction:ltr; text-align:left; text-transform:var(--casse-surtitre); letter-spacing:var(--interlettre-surtitre); }
 
   @media (min-width:900px){
     .study{ max-width:1094px; }
@@ -800,28 +839,24 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
     .big-fr{ font-size:3rem; }
     .big-he.phrase{ font-size:2.8rem; }
     .big-fr.phrase{ font-size:1.9rem; }
-    .translit{ font-size:1.4rem; }
     .rappel{font-size:3.1rem} .rappel.phrase{font-size:2.5rem}
     .cursive-line{ font-size:2.2rem; }
-    .note-line{ font-size:1.15rem; }
+    .translit, .note-line, .forms-titre, .forms .f-tr, .forms .f-lbl, .ex-tr, .ex-fr, .ex-toggle{ font-size:1.05rem; }
 
 
     .ex-he{ font-size:2rem; }
-    .ex-tr{ font-size:1rem; }
-    .ex-fr{ font-size:1.15rem; }
-    .ex-toggle{ font-size:1rem; }
   }
 
   @media (min-width:1200px) and (max-height:820px){
-    body:not(.input-mode) .study.active:has(#face-content > .translit + *):has(#face-content > :is(.rappel, .cursive-line)){
+    body:not(.input-mode) .study.active:has(#face-content > .translit + :not(.fiche)):has(#face-content > :is(.rappel, .cursive-line)){
       max-width:1480px; grid-template-columns:minmax(0,1fr) minmax(0,420px);
     }
-    body:not(.input-mode) .flip:has(#face-content > .translit + *):has(#face-content > :is(.rappel, .cursive-line)){ max-width:none; }
-    body:not(.input-mode) #face-content:has(> .translit + *):has(> :is(.rappel, .cursive-line)){
+    body:not(.input-mode) .flip:has(#face-content > .translit + :not(.fiche)):has(#face-content > :is(.rappel, .cursive-line)){ max-width:none; }
+    body:not(.input-mode) #face-content:has(> .translit + :not(.fiche)):has(> :is(.rappel, .cursive-line)){
       display:block; columns:2; column-gap:44px; align-self:safe center;
     }
-    body:not(.input-mode) #face-content:has(> .translit + *):has(> :is(.rappel, .cursive-line)) > *{ break-inside:avoid; }
-    body:not(.input-mode) #face-content:has(> .translit + *):has(> :is(.rappel, .cursive-line)) > :is(.rappel, .big-fr, .big-he, .cursive-line, .forms-titre){ break-after:avoid; }
+    body:not(.input-mode) #face-content:has(> .translit + :not(.fiche)):has(> :is(.rappel, .cursive-line)) > *{ break-inside:avoid; }
+    body:not(.input-mode) #face-content:has(> .translit + :not(.fiche)):has(> :is(.rappel, .cursive-line)) > :is(.rappel, .big-fr, .big-he, .cursive-line, .forms-titre){ break-after:avoid; }
   }
 
   @media (orientation:landscape) and (max-height:500px){
@@ -867,7 +902,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .feedback .verdict.no{ color:var(--red); }
   .feedback .answer{ margin-top:8px; color:var(--ink); }
   .feedback .answer .he{ font-family:var(--fonte-hebreu); font-size:1.9rem; direction:rtl; }
-  .feedback .answer .tr{ font-family:var(--fonte-mono); font-size:1.1rem; color:var(--ink-dim); }
+  .feedback .answer .tr{ font-family:var(--fonte-translit); font-size:1.1rem; color:var(--ink-dim); }
   .feedback .your-answer{ font-size:.9rem; color:var(--ink-dim); margin-top:6px; }
   .feedback .your-answer s{ opacity:.7; }
   .fix-btn{
@@ -920,8 +955,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .loader .loader-detail{ font-size:.9rem; opacity:.85; margin-top:6px; }
   .loader .loader-detail code{ font-family:var(--fonte-mono); font-size:.85em; background:var(--line); padding:1px 5px; border-radius:var(--rayon-case-4); }
   .src-link{ text-align:center; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
-  .src-link a{ color:var(--gold); text-decoration:none; font-size:.95rem; }
-  .src-link a:hover{ text-decoration:underline; }
+  .src-link a, a.fiche{ color:var(--gold); text-decoration:none; font-size:.95rem; }
+  .src-link a:hover, a.fiche:hover{ text-decoration:underline; }
+  a.fiche{ display:inline-block; justify-self:center; margin-top:14px; }
   .input-actions{ display:flex; align-items:center; gap:10px; margin-top:10px; }
   .ghost-btn{
     background:none; border:1px solid var(--line); border-radius:var(--rayon-case-10); color:var(--ink-dim);
@@ -942,9 +978,9 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
   .hebkb .kb-ctl{ font-family:inherit; font-size:.9rem; color:var(--ink-dim); }
   .hebkb .kb-space{ flex:3; }
   @media (pointer:coarse){ #kb-toggle, .hebkb{ display:none !important; } }
-  .feedback .forms{ margin:12px auto 0; gap:10px 16px; }
+  .feedback .forms{ margin:12px auto 0; }
   .feedback .note-line{ margin-top:10px; }
-  body.input-mode #face-content .forms{ margin:12px auto 0; gap:10px 14px; }
+  body.input-mode #face-content .forms{ margin:12px auto 0; }
 
   @media (min-width:900px){
     .feedback{ font-size:1.15rem; }
@@ -953,8 +989,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
     .feedback .answer .tr{ font-size:1.35rem; }
     .feedback .your-answer{ font-size:1rem; }
     .feedback .forms .f-he{ font-size:2.2rem; }
-    .feedback .forms{ gap:12px 22px; }
-    body.input-mode #face-content .forms{ margin-top:24px; gap:12px 22px; }
+    body.input-mode #face-content .forms{ margin-top:24px; }
     body.input-mode #face-content .forms .f-he{ font-size:2.2rem; }
     #answer-input{ font-size:1.25rem; }
     .answer-col > .controls{ margin-top:0; }
@@ -977,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
     display:flex; flex-direction:column; align-items:center; gap:2px;
   }
   .qc .qc-he{ font-family:var(--fonte-hebreu); font-size:1.7rem; direction:rtl; line-height:1.15; }
-  .qc .qc-tr{ font-family:var(--fonte-mono); font-size:.82rem; color:var(--ink-dim); direction:ltr; }
+  .qc .qc-tr{ font-family:var(--fonte-translit); font-size:.82rem; color:var(--ink-dim); direction:ltr; }
   .qc:hover{ border-color:var(--gold); }
   .qc:disabled{ cursor:default; }
   .qc.ok{ border-color:var(--green); background:rgba(var(--green-rgb),.14); color:var(--green); }
@@ -1015,7 +1050,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 
 <header>
   <h1 class="brand"><span class="he" lang="he">כַּרְטִיסִים</span> · Flashcards</h1>
-  <div class="tagline">Entraînement au vocabulaire hébreu</div>
+  <div class="tagline"><span class="devise">Entraînement au vocabulaire hébreu</span><nav class="navigation" aria-label="Kafekar" hidden><a>Kafekar</a> <a>Dictionnaire</a> <a aria-current="page">Cartes</a></nav></div>
 </header>
 
 <div id="loader" class="loader" role="status"><div class="spin"></div><p id="loader-msg">Chargement du vocabulaire…</p></div>
@@ -1232,7 +1267,7 @@ function fmtMs(v){ return (v>=100 ? ''+Math.round(v) : v.toFixed(1).replace('.',
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function todayNum(){ return Math.floor(Date.now()/86400000); }
 function escapeHtml(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-// Expose : he2tr, trKey, cleRecherche, normHe, cleSaisieHe, editDist — Utilise : (rien — logique pure)
+// Expose : he2tr, trKey, cleRecherche, cleFrancaise, normHe, cleSaisieHe, editDist — Utilise : (rien — logique pure)
 // Les invisibles de format (U+200B-U+200F, U+2060, U+FEFF) : l'antiliant qu'ancreMarques (10) pose suit
 // une vedette copiée ; saisie (normHe) et recherche (cleRecherche) les retirent ici.
 function sansInvisibles(s){ return (s||'').replace(/[\u200B-\u200F\u2060\uFEFF]/g,''); }
@@ -1249,12 +1284,45 @@ function editDist(a,b){
   }
   return d[m][n];
 }
+// ---------- Le qamats qatan (lu « o ») ----------
+// Les formes que Pealim lit avec un qamats « o », écrites avec le qamats qatan (U+05C7) à sa place : la liste
+// data/qamats-qatan.json (écrite par `hebreu qamats-qatan` depuis les pages de Pealim gardées hors ligne), que le build
+// et outils/src/flashcards/translitteration.rs posent au marqueur ; vide si le module est lu brut.
+var QATAN = ["אׇבְכְּךָ","אׇבְכְּכֶם","אׇבְכְּכֶן","אׇבְכִּי","אׇבְכֵּךְ","אׇבְכֵּנוּ","אׇבְכֵי","אׇבְכֵיהֶם","אׇבְכֵיהֶן","אׇבְכֵיכֶם","אׇבְכֵיכֶן","אׇבְכָּהּ","אׇבְכָּם","אׇבְכָּן","אׇבְכּוֹ","אׇדְמְךָ","אׇדְמְכֶם","אׇדְמְכֶן","אׇדְמִי","אׇדְמֵי","אׇדְמֵיהֶם","אׇדְמֵיהֶן","אׇדְמֵיכֶם","אׇדְמֵיכֶן","אׇדְמֵךְ","אׇדְמֵנוּ","אׇדְמָהּ","אׇדְמָם","אׇדְמָן","אׇדְמוֹ","אׇזְנְךָ","אׇזְנְכֶם","אׇזְנְכֶן","אׇזְנִי","אׇזְנֵי","אׇזְנֵיהֶם","אׇזְנֵיהֶן","אׇזְנֵיכֶם","אׇזְנֵיכֶן","אׇזְנֵינוּ","אׇזְנֵךְ","אׇזְנֵנוּ","אׇזְנַי","אׇזְנַיִךְ","אׇזְנַיִם","אׇזְנָהּ","אׇזְנָיו","אׇזְנָם","אׇזְנָן","אׇזְנוֹ","אׇחְבַּר","אׇחְבָּא","אׇחְדַּר","אׇחְזַק","אׇחְלַט","אׇחְלַם","אׇחְשַׁב","אׇחְשַׁךְ","אׇכְלְךָ","אׇכְלְכֶם","אׇכְלְכֶן","אׇכְלִי","אׇכְלֵי","אׇכְלֵיהֶם","אׇכְלֵיהֶן","אׇכְלֵיכֶם","אׇכְלֵיכֶן","אׇכְלֵךְ","אׇכְלֵנוּ","אׇכְלָהּ","אׇכְלָם","אׇכְלָן","אׇכְלוֹ","אׇמְנָם","אׇמְצְךָ","אׇמְצְכֶם","אׇמְצְכֶן","אׇמְצִי","אׇמְצֵךְ","אׇמְצֵנוּ","אׇמְצָהּ","אׇמְצָם","אׇמְצָן","אׇמְצוֹ","אׇמַּן","אׇמַּנְכֶם","אׇמַּנְכֶן","אׇמָּן","אׇמָּנְךָ","אׇמָּנִי","אׇמָּנִים","אׇמָּנֵי","אׇמָּנֵיהֶם","אׇמָּנֵיהֶן","אׇמָּנֵיכֶם","אׇמָּנֵיכֶן","אׇמָּנֵינוּ","אׇמָּנֵךְ","אׇמָּנֵנוּ","אׇמָּנַי","אׇמָּנַיִךְ","אׇמָּנָהּ","אׇמָּנָיו","אׇמָּנָם","אׇמָּנָן","אׇמָּנֻיּוֹת","אׇמָּנֻיּוֹתֵיהֶם","אׇמָּנֻיּוֹתֵיהֶן","אׇמָּנֻיּוֹתֵיכֶם","אׇמָּנֻיּוֹתֵיכֶן","אׇמָּנֻיּוֹתֵינוּ","אׇמָּנֻיּוֹתַי","אׇמָּנֻיּוֹתַיִךְ","אׇמָּנֻיּוֹתָיו","אׇמָּנוֹ","אׇמָּנוּת","אׇמָּנוּתְךָ","אׇמָּנוּתְכֶם","אׇמָּנוּתְכֶן","אׇמָּנוּתִי","אׇמָּנוּתֵךְ","אׇמָּנוּתֵנוּ","אׇמָּנוּתָהּ","אׇמָּנוּתָם","אׇמָּנוּתָן","אׇמָּנוּתוֹ","אׇסְפְּךָ","אׇסְפְּכֶם","אׇסְפְּכֶן","אׇסְפִּי","אׇסְפֵּךְ","אׇסְפֵּנוּ","אׇסְפֵי","אׇסְפֵיהֶם","אׇסְפֵיהֶן","אׇסְפֵיכֶם","אׇסְפֵיכֶן","אׇסְפָּהּ","אׇסְפָּם","אׇסְפָּן","אׇסְפּוֹ","אׇפְיְךָ","אׇפְיְכֶם","אׇפְיְכֶן","אׇפְיִי","אׇפְיֵךְ","אׇפְיֵנוּ","אׇפְיַן","אׇפְיַנְכֶם","אׇפְיַנְכֶן","אׇפְיָהּ","אׇפְיָם","אׇפְיָן","אׇפְיָנְךָ","אׇפְיָנִי","אׇפְיָנִים","אׇפְיָנֵי","אׇפְיָנֵיהֶם","אׇפְיָנֵיהֶן","אׇפְיָנֵיכֶם","אׇפְיָנֵיכֶן","אׇפְיָנֵינוּ","אׇפְיָנֵךְ","אׇפְיָנֵנוּ","אׇפְיָנַי","אׇפְיָנַיִךְ","אׇפְיָנָהּ","אׇפְיָנָיו","אׇפְיָנָם","אׇפְיָנָן","אׇפְיָנוֹ","אׇפְיוֹ","אׇפְלְךָ","אׇפְלְכֶם","אׇפְלְכֶן","אׇפְלִי","אׇפְלֵךְ","אׇפְלֵנוּ","אׇפְלָהּ","אׇפְלָם","אׇפְלָן","אׇפְלוֹ","אׇפְנְךָ","אׇפְנְכֶם","אׇפְנְכֶן","אׇפְנִי","אׇפְנֵי","אׇפְנֵיהֶם","אׇפְנֵיהֶן","אׇפְנֵיכֶם","אׇפְנֵיכֶן","אׇפְנֵךְ","אׇפְנֵנוּ","אׇפְנַת","אׇפְנַתְכֶם","אׇפְנַתְכֶן","אׇפְנָה","אׇפְנָהּ","אׇפְנָם","אׇפְנָן","אׇפְנָתְךָ","אׇפְנָתִי","אׇפְנָתֵךְ","אׇפְנָתֵנוּ","אׇפְנָתָהּ","אׇפְנָתָם","אׇפְנָתָן","אׇפְנָתוֹ","אׇפְנוֹ","אׇפְנוֹת","אׇפְנוֹתֵיהֶם","אׇפְנוֹתֵיהֶן","אׇפְנוֹתֵיכֶם","אׇפְנוֹתֵיכֶן","אׇפְנוֹתֵינוּ","אׇפְנוֹתַי","אׇפְנוֹתַיִךְ","אׇפְנוֹתָיו","אׇפְקְךָ","אׇפְקְכֶם","אׇפְקְכֶן","אׇפְקִי","אׇפְקֵי","אׇפְקֵיהֶם","אׇפְקֵיהֶן","אׇפְקֵיכֶם","אׇפְקֵיכֶן","אׇפְקֵךְ","אׇפְקֵנוּ","אׇפְקָהּ","אׇפְקָם","אׇפְקָן","אׇפְקוֹ","אׇרְזְךָ","אׇרְזְכֶם","אׇרְזְכֶן","אׇרְזִי","אׇרְזֵךְ","אׇרְזֵנוּ","אׇרְזָהּ","אׇרְזָם","אׇרְזָן","אׇרְזוֹ","אׇרְחֲךָ","אׇרְחֲכֶם","אׇרְחֲכֶן","אׇרְחִי","אׇרְחֵךְ","אׇרְחֵנוּ","אׇרְחָהּ","אׇרְחָם","אׇרְחָן","אׇרְחוֹ","אׇרְחוֹת","אׇרְחוֹתֵיהֶם","אׇרְחוֹתֵיהֶן","אׇרְחוֹתֵיכֶם","אׇרְחוֹתֵיכֶן","אׇרְחוֹתֵינוּ","אׇרְחוֹתַי","אׇרְחוֹתַיִךְ","אׇרְחוֹתָיו","אׇרְכְּךָ","אׇרְכְּכֶם","אׇרְכְּכֶן","אׇרְכִּי","אׇרְכֵּךְ","אׇרְכֵּנוּ","אׇרְכֵי","אׇרְכֵיהֶם","אׇרְכֵיהֶן","אׇרְכֵיכֶם","אׇרְכֵיכֶן","אׇרְכָּהּ","אׇרְכָּם","אׇרְכָּן","אׇרְכּוֹ","אׇרְנְךָ","אׇרְנְכֶם","אׇרְנְכֶן","אׇרְנִי","אׇרְנֵי","אׇרְנֵיהֶם","אׇרְנֵיהֶן","אׇרְנֵיכֶם","אׇרְנֵיכֶן","אׇרְנֵךְ","אׇרְנֵנוּ","אׇרְנָהּ","אׇרְנָם","אׇרְנָן","אׇרְנוֹ","אׇשְׁרְךָ","אׇשְׁרְכֶם","אׇשְׁרְכֶן","אׇשְׁרִי","אׇשְׁרֵךְ","אׇשְׁרֵנוּ","אׇשְׁרָהּ","אׇשְׁרָם","אׇשְׁרָן","אׇשְׁרוֹ","בִּקׇּרְתְּךָ","בִּקׇּרְתְּכֶם","בִּקׇּרְתְּכֶן","בִּקׇּרְתִּי","בִּקׇּרְתִּיִּים","בִּקׇּרְתִּיּוֹת","בִּקׇּרְתִּית","בִּקׇּרְתֵּךְ","בִּקׇּרְתֵּנוּ","בִּקׇּרְתָּהּ","בִּקׇּרְתָּם","בִּקׇּרְתָּן","בִּקׇּרְתּוֹ","בַּצׇּרְתְּךָ","בַּצׇּרְתְּכֶם","בַּצׇּרְתְּכֶן","בַּצׇּרְתִּי","בַּצׇּרְתֵּךְ","בַּצׇּרְתֵּנוּ","בַּצׇּרְתָּהּ","בַּצׇּרְתָּם","בַּצׇּרְתָּן","בַּצׇּרְתּוֹ","בׇּחְנְךָ","בׇּחְנְכֶם","בׇּחְנְכֶן","בׇּחְנִי","בׇּחְנֵךְ","בׇּחְנֵנוּ","בׇּחְנָהּ","בׇּחְנָם","בׇּחְנָן","בׇּחְנוֹ","בׇּחֳנֵי","בׇּחֳנֵיהֶם","בׇּחֳנֵיהֶן","בׇּחֳנֵיכֶם","בׇּחֳנֵיכֶן","בׇּטְנְךָ","בׇּטְנְכֶם","בׇּטְנְכֶן","בׇּטְנִי","בׇּטְנִים","בׇּטְנֵי","בׇּטְנֵיהֶם","בׇּטְנֵיהֶן","בׇּטְנֵיכֶם","בׇּטְנֵיכֶן","בׇּטְנֵינוּ","בׇּטְנֵךְ","בׇּטְנֵנוּ","בׇּטְנַי","בׇּטְנַיִךְ","בׇּטְנָהּ","בׇּטְנָיו","בׇּטְנָם","בׇּטְנָן","בׇּטְנוֹ","בׇּקְרְךָ","בׇּקְרְכֶם","בׇּקְרְכֶן","בׇּקְרִי","בׇּקְרֵי","בׇּקְרֵיהֶם","בׇּקְרֵיהֶן","בׇּקְרֵיכֶם","בׇּקְרֵיכֶן","בׇּקְרֵךְ","בׇּקְרֵנוּ","בׇּקְרָהּ","בׇּקְרָם","בׇּקְרָן","בׇּקְרוֹ","בׇּרְגְּךָ","בׇּרְגְּכֶם","בׇּרְגְּכֶן","בׇּרְגִּי","בׇּרְגֵּךְ","בׇּרְגֵּנוּ","בׇּרְגֵי","בׇּרְגֵיהֶם","בׇּרְגֵיהֶן","בׇּרְגֵיכֶם","בׇּרְגֵיכֶן","בׇּרְגָּהּ","בׇּרְגָּם","בׇּרְגָּן","בׇּרְגּוֹ","בׇּשְׁתֶּם","בׇּשְׁתֶּן","בׇּשְׂמְךָ","בׇּשְׂמְכֶם","בׇּשְׂמְכֶן","בׇּשְׂמִי","בׇּשְׂמֵי","בׇּשְׂמֵיהֶם","בׇּשְׂמֵיהֶן","בׇּשְׂמֵיכֶם","בׇּשְׂמֵיכֶן","בׇּשְׂמֵךְ","בׇּשְׂמֵנוּ","בׇּשְׂמָהּ","בׇּשְׂמָם","בׇּשְׂמָן","בׇּשְׂמוֹ","גִּיׇּרְתְּךָ","גִּיׇּרְתְּכֶם","גִּיׇּרְתְּכֶן","גִּיׇּרְתִּי","גִּיׇּרְתֵּךְ","גִּיׇּרְתֵּנוּ","גִּיׇּרְתָּהּ","גִּיׇּרְתָּם","גִּיׇּרְתָּן","גִּיׇּרְתּוֹ","גֻּלְגׇּלְתְּךָ","גֻּלְגׇּלְתְּכֶם","גֻּלְגׇּלְתְּכֶן","גֻּלְגׇּלְתִּי","גֻּלְגׇּלְתֵּךְ","גֻּלְגׇּלְתֵּנוּ","גֻּלְגׇּלְתָּהּ","גֻּלְגׇּלְתָּם","גֻּלְגׇּלְתָּן","גֻּלְגׇּלְתּוֹ","גׇּבְהֲךָ","גׇּבְהֲכֶם","גׇּבְהֲכֶן","גׇּבְהִי","גׇּבְהֵי","גׇּבְהֵיהֶם","גׇּבְהֵיהֶן","גׇּבְהֵיכֶם","גׇּבְהֵיכֶן","גׇּבְהֵךְ","גׇּבְהֵנוּ","גׇּבְהָהּ","גׇּבְהָם","גׇּבְהָן","גׇּבְהוֹ","גׇּדְלְךָ","גׇּדְלְכֶם","גׇּדְלְכֶן","גׇּדְלִי","גׇּדְלֵי","גׇּדְלֵיהֶם","גׇּדְלֵיהֶן","גׇּדְלֵיכֶם","גׇּדְלֵיכֶן","גׇּדְלֵךְ","גׇּדְלֵנוּ","גׇּדְלָהּ","גׇּדְלָם","גׇּדְלָן","גׇּדְלוֹ","גׇּלְמְךָ","גׇּלְמְכֶם","גׇּלְמְכֶן","גׇּלְמִי","גׇּלְמִיִּים","גׇּלְמִיּוֹת","גׇּלְמִית","גׇּלְמֵי","גׇּלְמֵיהֶם","גׇּלְמֵיהֶן","גׇּלְמֵיכֶם","גׇּלְמֵיכֶן","גׇּלְמֵךְ","גׇּלְמֵנוּ","גׇּלְמָהּ","גׇּלְמָם","גׇּלְמָן","גׇּלְמוֹ","גׇּמְאֲךָ","גׇּמְאֲכֶם","גׇּמְאֲכֶן","גׇּמְאִי","גׇּמְאֵי","גׇּמְאֵיהֶם","גׇּמְאֵיהֶן","גׇּמְאֵיכֶם","גׇּמְאֵיכֶן","גׇּמְאֵךְ","גׇּמְאֵנוּ","גׇּמְאָהּ","גׇּמְאָם","גׇּמְאָן","גׇּמְאוֹ","דׇּפְנְךָ","דׇּפְנְכֶם","דׇּפְנְכֶן","דׇּפְנִי","דׇּפְנֵךְ","דׇּפְנֵנוּ","דׇּפְנָהּ","דׇּפְנָם","דׇּפְנָן","דׇּפְנוֹ","דׇּפְנוֹת","דׇּפְנוֹתֵיהֶם","דׇּפְנוֹתֵיהֶן","דׇּפְנוֹתֵיכֶם","דׇּפְנוֹתֵיכֶן","דׇּפְנוֹתֵינוּ","דׇּפְנוֹתַי","דׇּפְנוֹתַיִךְ","דׇּפְנוֹתָיו","דׇּפְקְךָ","דׇּפְקְכֶם","דׇּפְקְכֶן","דׇּפְקִי","דׇּפְקֵי","דׇּפְקֵיהֶם","דׇּפְקֵיהֶן","דׇּפְקֵיכֶם","דׇּפְקֵיכֶן","דׇּפְקֵךְ","דׇּפְקֵנוּ","דׇּפְקָהּ","דׇּפְקָם","דׇּפְקָן","דׇּפְקוֹ","הׇאֳבַד","הׇאֳבַדְנוּ","הׇאֳבַק","הׇאֳבַקְנוּ","הׇאֳבַקְתְּ","הׇאֳבַקְתִּי","הׇאֳבַקְתֶּם","הׇאֳבַקְתֶּן","הׇאֳבַקְתָּ","הׇאֳזַן","הׇאֳזַנְתְּ","הׇאֳזַנְתִּי","הׇאֳזַנְתֶּם","הׇאֳזַנְתֶּן","הׇאֳזַנְתָּ","הׇאֳזַנּוּ","הׇאֳכַל","הׇאֳכַלְנוּ","הׇאֳכַלְתְּ","הׇאֳכַלְתִּי","הׇאֳכַלְתֶּם","הׇאֳכַלְתֶּן","הׇאֳכַלְתָּ","הׇאֳמַן","הׇאֳמַנְתְּ","הׇאֳמַנְתִּי","הׇאֳמַנְתֶּם","הׇאֳמַנְתֶּן","הׇאֳמַנְתָּ","הׇאֳמַנּוּ","הׇאֳרַךְ","הׇאֳרַכְנוּ","הׇאֳרַכְתְּ","הׇאֳרַכְתִּי","הׇאֳרַכְתֶּם","הׇאֳרַכְתֶּן","הׇאֳרַכְתָּ","הׇאֳשַׁם","הׇאֳשַׁמְנוּ","הׇאֳשַׁמְתְּ","הׇאֳשַׁמְתִּי","הׇאֳשַׁמְתֶּם","הׇאֳשַׁמְתֶּן","הׇאֳשַׁמְתָּ","הׇחְבְּאָה","הׇחְבְּאוּ","הׇחְבְּרָה","הׇחְבְּרוּ","הׇחְבֵּאנוּ","הׇחְבֵּאת","הׇחְבֵּאתִי","הׇחְבֵּאתֶם","הׇחְבֵּאתֶן","הׇחְבֵּאתָ","הׇחְבַּר","הׇחְבַּרְנוּ","הׇחְבַּרְתְּ","הׇחְבַּרְתִּי","הׇחְבַּרְתֶּם","הׇחְבַּרְתֶּן","הׇחְבַּרְתָּ","הׇחְבָּא","הׇחְדְּרָה","הׇחְדְּרוּ","הׇחְדַּר","הׇחְדַּרְנוּ","הׇחְדַּרְתְּ","הׇחְדַּרְתִּי","הׇחְדַּרְתֶּם","הׇחְדַּרְתֶּן","הׇחְדַּרְתָּ","הׇחְזְקָה","הׇחְזְקוּ","הׇחְזַק","הׇחְזַקְנוּ","הׇחְזַקְתְּ","הׇחְזַקְתִּי","הׇחְזַקְתֶּם","הׇחְזַקְתֶּן","הׇחְזַקְתָּ","הׇחְלְטָה","הׇחְלְטוּ","הׇחְלְמָה","הׇחְלְמוּ","הׇחְלַט","הׇחְלַטְנוּ","הׇחְלַם","הׇחְלַמְנוּ","הׇחְלַמְתְּ","הׇחְלַמְתִּי","הׇחְלַמְתֶּם","הׇחְלַמְתֶּן","הׇחְלַמְתָּ","הׇחְשְׁבָה","הׇחְשְׁבוּ","הׇחְשְׁכָה","הׇחְשְׁכוּ","הׇחְשַׁב","הׇחְשַׁבְנוּ","הׇחְשַׁבְתְּ","הׇחְשַׁבְתִּי","הׇחְשַׁבְתֶּם","הׇחְשַׁבְתֶּן","הׇחְשַׁבְתָּ","הׇחְשַׁךְ","הׇחְשַׁכְנוּ","הׇחְשַׁכְתְּ","הׇחְשַׁכְתִּי","הׇחְשַׁכְתֶּם","הׇחְשַׁכְתֶּן","הׇחְשַׁכְתָּ","הׇחֳוַר","הׇחֳוַרְנוּ","הׇחֳוַרְתְּ","הׇחֳוַרְתִּי","הׇחֳוַרְתֶּם","הׇחֳוַרְתֶּן","הׇחֳוַרְתָּ","הׇחֳזַר","הׇחֳזַרְנוּ","הׇחֳזַרְתְּ","הׇחֳזַרְתִּי","הׇחֳזַרְתֶּם","הׇחֳזַרְתֶּן","הׇחֳזַרְתָּ","הׇחֳטֵאנוּ","הׇחֳטֵאת","הׇחֳטֵאתִי","הׇחֳטֵאתֶם","הׇחֳטֵאתֶן","הׇחֳטֵאתָ","הׇחֳטָא","הׇחֳיָה","הׇחֳיוּ","הׇחֳלַף","הׇחֳלַפְנוּ","הׇחֳלַפְתְּ","הׇחֳלַפְתִּי","הׇחֳלַפְתֶּם","הׇחֳלַפְתֶּן","הׇחֳלַפְתָּ","הׇחֳלַק","הׇחֳלַקְנוּ","הׇחֳלַקְתְּ","הׇחֳלַקְתִּי","הׇחֳלַקְתֶּם","הׇחֳלַקְתֶּן","הׇחֳלַקְתָּ","הׇחֳלַשְׁנוּ","הׇחֳלַשְׁתְּ","הׇחֳלַשְׁתִּי","הׇחֳלַשְׁתֶּם","הׇחֳלַשְׁתֶּן","הׇחֳלַשְׁתָּ","הׇחֳלַשׁ","הׇחֳמֵאנוּ","הׇחֳמֵאת","הׇחֳמֵאתִי","הׇחֳמֵאתֶם","הׇחֳמֵאתֶן","הׇחֳמֵאתָ","הׇחֳמַץ","הׇחֳמַצְנוּ","הׇחֳמַצְתְּ","הׇחֳמַצְתִּי","הׇחֳמַצְתֶּם","הׇחֳמַצְתֶּן","הׇחֳמַצְתָּ","הׇחֳמָא","הׇחֳנָה","הׇחֳנוּ","הׇחֳרַם","הׇחֳרַמְנוּ","הׇחֳרַמְתְּ","הׇחֳרַמְתִּי","הׇחֳרַמְתֶּם","הׇחֳרַמְתֶּן","הׇחֳרַמְתָּ","הׇעֳבַר","הׇעֳבַרְנוּ","הׇעֳבַרְתְּ","הׇעֳבַרְתִּי","הׇעֳבַרְתֶּם","הׇעֳבַרְתֶּן","הׇעֳבַרְתָּ","הׇעֳדַף","הׇעֳדַפְנוּ","הׇעֳדַפְתְּ","הׇעֳדַפְתִּי","הׇעֳדַפְתֶּם","הׇעֳדַפְתֶּן","הׇעֳדַפְתָּ","הׇעֳלַם","הׇעֳלַמְנוּ","הׇעֳלַמְתְּ","הׇעֳלַמְתִּי","הׇעֳלַמְתֶּם","הׇעֳלַמְתֶּן","הׇעֳלַמְתָּ","הׇעֳלָה","הׇעֳלוּ","הׇעֳמַד","הׇעֳמַדְנוּ","הׇעֳמַק","הׇעֳמַקְנוּ","הׇעֳמַקְתְּ","הׇעֳמַקְתִּי","הׇעֳמַקְתֶּם","הׇעֳמַקְתֶּן","הׇעֳמַקְתָּ","הׇעֳנַשְׁנוּ","הׇעֳנַשְׁתְּ","הׇעֳנַשְׁתִּי","הׇעֳנַשְׁתֶּם","הׇעֳנַשְׁתֶּן","הׇעֳנַשְׁתָּ","הׇעֳנַשׁ","הׇעֳסַק","הׇעֳסַקְנוּ","הׇעֳסַקְתְּ","הׇעֳסַקְתִּי","הׇעֳסַקְתֶּם","הׇעֳסַקְתֶּן","הׇעֳסַקְתָּ","הׇעֳצַב","הׇעֳצַבְנוּ","הׇעֳצַבְתְּ","הׇעֳצַבְתִּי","הׇעֳצַבְתֶּם","הׇעֳצַבְתֶּן","הׇעֳצַבְתָּ","הׇעֳרַךְ","הׇעֳרַכְנוּ","הׇעֳרַכְתְּ","הׇעֳרַכְתִּי","הׇעֳרַכְתֶּם","הׇעֳרַכְתֶּן","הׇעֳרַכְתָּ","הׇעֳרַם","הׇעֳרַמְנוּ","הׇעֳרַמְתְּ","הׇעֳרַמְתִּי","הׇעֳרַמְתֶּם","הׇעֳרַמְתֶּן","הׇעֳרַמְתָּ","הׇעֳרַץ","הׇעֳרַצְנוּ","הׇעֳרַצְתְּ","הׇעֳרַצְתִּי","הׇעֳרַצְתֶּם","הׇעֳרַצְתֶּן","הׇעֳרַצְתָּ","הׇעֳשַׁר","הׇעֳשַׁרְנוּ","הׇעֳשַׁרְתְּ","הׇעֳשַׁרְתִּי","הׇעֳשַׁרְתֶּם","הׇעֳשַׁרְתֶּן","הׇעֳשַׁרְתָּ","חֲמַרְמׇרְתְּךָ","חֲמַרְמׇרְתְּכֶם","חֲמַרְמׇרְתְּכֶן","חֲמַרְמׇרְתִּי","חֲמַרְמׇרְתֵּךְ","חֲמַרְמׇרְתֵּנוּ","חֲמַרְמׇרְתָּהּ","חֲמַרְמׇרְתָּם","חֲמַרְמׇרְתָּן","חֲמַרְמׇרְתּוֹ","חׇדְשְׁךָ","חׇדְשְׁכֶם","חׇדְשְׁכֶן","חׇדְשִׁי","חׇדְשִׁיִּים","חׇדְשִׁיּוֹת","חׇדְשִׁית","חׇדְשֵׁי","חׇדְשֵׁיהֶם","חׇדְשֵׁיהֶן","חׇדְשֵׁיכֶם","חׇדְשֵׁיכֶן","חׇדְשֵׁךְ","חׇדְשֵׁנוּ","חׇדְשַׁיִם","חׇדְשָׁהּ","חׇדְשָׁם","חׇדְשָׁן","חׇדְשׁוֹ","חׇזְקְךָ","חׇזְקְכֶם","חׇזְקְכֶן","חׇזְקִי","חׇזְקֵךְ","חׇזְקֵנוּ","חׇזְקָהּ","חׇזְקָם","חׇזְקָן","חׇזְקוֹ","חׇכְמַת","חׇכְמַתְכֶם","חׇכְמַתְכֶן","חׇכְמָה","חׇכְמָתְךָ","חׇכְמָתִי","חׇכְמָתֵךְ","חׇכְמָתֵנוּ","חׇכְמָתָהּ","חׇכְמָתָם","חׇכְמָתָן","חׇכְמָתוֹ","חׇכְמוֹת","חׇכְמוֹתֵיהֶם","חׇכְמוֹתֵיהֶן","חׇכְמוֹתֵיכֶם","חׇכְמוֹתֵיכֶן","חׇכְמוֹתֵינוּ","חׇכְמוֹתַי","חׇכְמוֹתַיִךְ","חׇכְמוֹתָיו","חׇמְצְךָ","חׇמְצְכֶם","חׇמְצְכֶן","חׇמְצִי","חׇמְצֵי","חׇמְצֵיהֶם","חׇמְצֵיהֶן","חׇמְצֵיכֶם","חׇמְצֵיכֶן","חׇמְצֵךְ","חׇמְצֵנוּ","חׇמְצָהּ","חׇמְצָם","חׇמְצָן","חׇמְצוֹ","חׇמְרְךָ","חׇמְרְכֶם","חׇמְרְכֶן","חׇמְרִי","חׇמְרֵי","חׇמְרֵיהֶם","חׇמְרֵיהֶן","חׇמְרֵיכֶם","חׇמְרֵיכֶן","חׇמְרֵךְ","חׇמְרֵנוּ","חׇמְרַת","חׇמְרַתְכֶם","חׇמְרַתְכֶן","חׇמְרָה","חׇמְרָהּ","חׇמְרָם","חׇמְרָן","חׇמְרָתְךָ","חׇמְרָתִי","חׇמְרָתֵךְ","חׇמְרָתֵנוּ","חׇמְרָתָהּ","חׇמְרָתָם","חׇמְרָתָן","חׇמְרָתוֹ","חׇמְרוֹ","חׇמְשְׁךָ","חׇמְשְׁכֶם","חׇמְשְׁכֶן","חׇמְשִׁי","חׇמְשֵׁי","חׇמְשֵׁיהֶם","חׇמְשֵׁיהֶן","חׇמְשֵׁיכֶם","חׇמְשֵׁיכֶן","חׇמְשֵׁךְ","חׇמְשֵׁנוּ","חׇמְשָׁהּ","חׇמְשָׁם","חׇמְשָׁן","חׇמְשׁוֹ","חׇסְנְךָ","חׇסְנְכֶם","חׇסְנְכֶן","חׇסְנִי","חׇסְנֵי","חׇסְנֵיהֶם","חׇסְנֵיהֶן","חׇסְנֵיכֶם","חׇסְנֵיכֶן","חׇסְנֵךְ","חׇסְנֵנוּ","חׇסְנָהּ","חׇסְנָם","חׇסְנָן","חׇסְנוֹ","חׇסְרְךָ","חׇסְרְכֶם","חׇסְרְכֶן","חׇסְרִי","חׇסְרֵךְ","חׇסְרֵנוּ","חׇסְרָהּ","חׇסְרָם","חׇסְרָן","חׇסְרוֹ","חׇפְנְךָ","חׇפְנְכֶם","חׇפְנְכֶן","חׇפְנִי","חׇפְנֵי","חׇפְנֵיהֶם","חׇפְנֵיהֶן","חׇפְנֵיכֶם","חׇפְנֵיכֶן","חׇפְנֵינוּ","חׇפְנֵךְ","חׇפְנֵנוּ","חׇפְנַי","חׇפְנַיִךְ","חׇפְנַיִם","חׇפְנָהּ","חׇפְנָיו","חׇפְנָם","חׇפְנָן","חׇפְנוֹ","חׇפְשְׁךָ","חׇפְשְׁכֶם","חׇפְשְׁכֶן","חׇפְשִׁי","חׇפְשִׁיִּים","חׇפְשִׁיָּה","חׇפְשִׁיּוֹת","חׇפְשִׁית","חׇפְשֵׁי","חׇפְשֵׁיהֶם","חׇפְשֵׁיהֶן","חׇפְשֵׁיכֶם","חׇפְשֵׁיכֶן","חׇפְשֵׁךְ","חׇפְשֵׁנוּ","חׇפְשָׁהּ","חׇפְשָׁם","חׇפְשָׁן","חׇפְשׁוֹ","חׇקְנְךָ","חׇקְנְכֶם","חׇקְנְכֶן","חׇקְנִי","חׇקְנֵי","חׇקְנֵיהֶם","חׇקְנֵיהֶן","חׇקְנֵיכֶם","חׇקְנֵיכֶן","חׇקְנֵךְ","חׇקְנֵנוּ","חׇקְנָהּ","חׇקְנָם","חׇקְנָן","חׇקְנוֹ","חׇרְפְּךָ","חׇרְפְּכֶם","חׇרְפְּכֶן","חׇרְפִּי","חׇרְפֵּךְ","חׇרְפֵּנוּ","חׇרְפֵי","חׇרְפֵיהֶם","חׇרְפֵיהֶן","חׇרְפֵיכֶם","חׇרְפֵיכֶן","חׇרְפָּהּ","חׇרְפָּם","חׇרְפָּן","חׇרְפּוֹ","חׇרְשַׁת","חׇרְשַׁתְכֶם","חׇרְשַׁתְכֶן","חׇרְשָׁה","חׇרְשָׁתְךָ","חׇרְשָׁתִי","חׇרְשָׁתֵךְ","חׇרְשָׁתֵנוּ","חׇרְשָׁתָהּ","חׇרְשָׁתָם","חׇרְשָׁתָן","חׇרְשָׁתוֹ","חׇרְשׁוֹת","חׇרְשׁוֹתֵיהֶם","חׇרְשׁוֹתֵיהֶן","חׇרְשׁוֹתֵיכֶם","חׇרְשׁוֹתֵיכֶן","חׇרְשׁוֹתֵינוּ","חׇרְשׁוֹתַי","חׇרְשׁוֹתַיִךְ","חׇרְשׁוֹתָיו","חׇשְׁכְּךָ","חׇשְׁכְּכֶם","חׇשְׁכְּכֶן","חׇשְׁכִּי","חׇשְׁכֵּךְ","חׇשְׁכֵּנוּ","חׇשְׁכָּהּ","חׇשְׁכָּם","חׇשְׁכָּן","חׇשְׁכּוֹ","טׇבְתֶּם","טׇבְתֶּן","טׇפְסְךָ","טׇפְסְכֶם","טׇפְסְכֶן","טׇפְסִי","טׇפְסֵי","טׇפְסֵיהֶם","טׇפְסֵיהֶן","טׇפְסֵיכֶם","טׇפְסֵיכֶן","טׇפְסֵךְ","טׇפְסֵנוּ","טׇפְסָהּ","טׇפְסָם","טׇפְסָן","טׇפְסוֹ","יְכׇלְתְּךָ","יְכׇלְתְּכֶם","יְכׇלְתְּכֶן","יְכׇלְתִּי","יְכׇלְתֵּךְ","יְכׇלְתֵּנוּ","יְכׇלְתֶּם","יְכׇלְתֶּן","יְכׇלְתָּהּ","יְכׇלְתָּם","יְכׇלְתָּן","יְכׇלְתּוֹ","יׇזְמַת","יׇזְמַתְכֶם","יׇזְמַתְכֶן","יׇזְמָה","יׇזְמָתְךָ","יׇזְמָתִי","יׇזְמָתֵךְ","יׇזְמָתֵנוּ","יׇזְמָתָהּ","יׇזְמָתָם","יׇזְמָתָן","יׇזְמָתוֹ","יׇזְמוֹת","יׇזְמוֹתֵיהֶם","יׇזְמוֹתֵיהֶן","יׇזְמוֹתֵיכֶם","יׇזְמוֹתֵיכֶן","יׇזְמוֹתֵינוּ","יׇזְמוֹתַי","יׇזְמוֹתַיִךְ","יׇזְמוֹתָיו","יׇחְבְּאוּ","יׇחְבְּרוּ","יׇחְבַּר","יׇחְבָּא","יׇחְדְּרוּ","יׇחְדַּר","יׇחְזְקוּ","יׇחְזַק","יׇחְלְטוּ","יׇחְלְמוּ","יׇחְלַט","יׇחְלַם","יׇחְשְׁבוּ","יׇחְשְׁכוּ","יׇחְשַׁב","יׇחְשַׁךְ","יׇפְיְךָ","יׇפְיְכֶם","יׇפְיְכֶן","יׇפְיִי","יׇפְיֵךְ","יׇפְיֵנוּ","יׇפְיָהּ","יׇפְיָם","יׇפְיָן","יׇפְיוֹ","יׇשְׁרְךָ","יׇשְׁרְכֶם","יׇשְׁרְכֶן","יׇשְׁרִי","יׇשְׁרֵךְ","יׇשְׁרֵנוּ","יׇשְׁרָהּ","יׇשְׁרָם","יׇשְׁרָן","יׇשְׁרוֹ","כְּתׇבְתְּךָ","כְּתׇבְתְּכֶם","כְּתׇבְתְּכֶן","כְּתׇבְתִּי","כְּתׇבְתֵּךְ","כְּתׇבְתֵּנוּ","כְּתׇבְתָּהּ","כְּתׇבְתָּם","כְּתׇבְתָּן","כְּתׇבְתּוֹ","כׇּמְרְךָ","כׇּמְרְכֶם","כׇּמְרְכֶן","כׇּמְרִי","כׇּמְרֵי","כׇּמְרֵיהֶם","כׇּמְרֵיהֶן","כׇּמְרֵיכֶם","כׇּמְרֵיכֶן","כׇּמְרֵךְ","כׇּמְרֵנוּ","כׇּמְרָהּ","כׇּמְרָם","כׇּמְרָן","כׇּמְרוֹ","כׇּרְחֲךָ","כׇּרְחֲכֶם","כׇּרְחֲכֶן","כׇּרְחִי","כׇּרְחֵךְ","כׇּרְחֵנוּ","כׇּרְחָהּ","כׇּרְחָם","כׇּרְחָן","כׇּרְחוֹ","כׇּשְׁרְךָ","כׇּשְׁרְכֶם","כׇּשְׁרְכֶן","כׇּשְׁרִי","כׇּשְׁרֵךְ","כׇּשְׁרֵנוּ","כׇּשְׁרָהּ","כׇּשְׁרָם","כׇּשְׁרָן","כׇּשְׁרוֹ","כׇּתְלְךָ","כׇּתְלְכֶם","כׇּתְלְכֶן","כׇּתְלִי","כׇּתְלֵי","כׇּתְלֵיהֶם","כׇּתְלֵיהֶן","כׇּתְלֵיכֶם","כׇּתְלֵיכֶן","כׇּתְלֵךְ","כׇּתְלֵנוּ","כׇּתְלָהּ","כׇּתְלָם","כׇּתְלָן","כׇּתְלוֹ","לׇבְנְךָ","לׇבְנְכֶם","לׇבְנְכֶן","לׇבְנִי","לׇבְנֵךְ","לׇבְנֵנוּ","לׇבְנָהּ","לׇבְנָם","לׇבְנָן","לׇבְנוֹ","לׇחְמַת","לׇחְמַתְכֶם","לׇחְמַתְכֶן","לׇחְמָה","לׇחְמָתְךָ","לׇחְמָתִי","לׇחְמָתֵךְ","לׇחְמָתֵנוּ","לׇחְמָתָהּ","לׇחְמָתָם","לׇחְמָתָן","לׇחְמָתוֹ","לׇחְמוֹת","לׇחְמוֹתֵיהֶם","לׇחְמוֹתֵיהֶן","לׇחְמוֹתֵיכֶם","לׇחְמוֹתֵיכֶן","לׇחְמוֹתֵינוּ","לׇחְמוֹתַי","לׇחְמוֹתַיִךְ","לׇחְמוֹתָיו","מׇחְבֵּאת","מׇחְבֶּרֶת","מׇחְבָּא","מׇחְבָּאִים","מׇחְבָּאוֹת","מׇחְבָּר","מׇחְבָּרִים","מׇחְבָּרוֹת","מׇחְדֶּרֶת","מׇחְדָּר","מׇחְדָּרִים","מׇחְדָּרוֹת","מׇחְזֶקֶת","מׇחְזָק","מׇחְזָקִים","מׇחְזָקוֹת","מׇחְלֶטֶת","מׇחְלֶמֶת","מׇחְלָט","מׇחְלָטִים","מׇחְלָטוֹת","מׇחְלָם","מׇחְלָמִים","מׇחְלָמוֹת","מׇחְשֶׁבֶת","מׇחְשֶׁכֶת","מׇחְשָׁב","מׇחְשָׁבִים","מׇחְשָׁבוֹת","מׇחְשָׁךְ","מׇחְשָׁכִים","מׇחְשָׁכוֹת","מׇתְנְךָ","מׇתְנְכֶם","מׇתְנְכֶן","מׇתְנִי","מׇתְנֵי","מׇתְנֵיהֶם","מׇתְנֵיהֶן","מׇתְנֵיכֶם","מׇתְנֵיכֶן","מׇתְנֵינוּ","מׇתְנֵךְ","מׇתְנֵנוּ","מׇתְנַי","מׇתְנַיִךְ","מׇתְנַיִם","מׇתְנָהּ","מׇתְנָיו","מׇתְנָם","מׇתְנָן","מׇתְנוֹ","נְבׇכְתֶּם","נְבׇכְתֶּן","נְגׇזְתֶּם","נְגׇזְתֶּן","נְדׇנְתֶּם","נְדׇנְתֶּן","נְזׇרְתֶּם","נְזׇרְתֶּן","נְחׇשְׁתְּךָ","נְחׇשְׁתְּכֶם","נְחׇשְׁתְּכֶן","נְחׇשְׁתִּי","נְחׇשְׁתֵּךְ","נְחׇשְׁתֵּנוּ","נְחׇשְׁתָּהּ","נְחׇשְׁתָּם","נְחׇשְׁתָּן","נְחׇשְׁתּוֹ","נְכׇנְתֶּם","נְכׇנְתֶּן","נְסׇגְתֶּם","נְסׇגְתֶּן","נְסׇרְתְּךָ","נְסׇרְתְּכֶם","נְסׇרְתְּכֶן","נְסׇרְתִּי","נְסׇרְתֵּךְ","נְסׇרְתֵּנוּ","נְסׇרְתָּהּ","נְסׇרְתָּם","נְסׇרְתָּן","נְסׇרְתּוֹ","נְפׇצְתֶּם","נְפׇצְתֶּן","נִדׇּנְתֶּם","נִדׇּנְתֶּן","נִזׇּנְתֶּם","נִזׇּנְתֶּן","נִזׇּקְתֶּם","נִזׇּקְתֶּן","נִמׇּלְתֶּם","נִמׇּלְתֶּן","נִצׇּלְתְּךָ","נִצׇּלְתְּכֶם","נִצׇּלְתְּכֶן","נִצׇּלְתִּי","נִצׇּלְתֵּךְ","נִצׇּלְתֵּנוּ","נִצׇּלְתָּהּ","נִצׇּלְתָּם","נִצׇּלְתָּן","נִצׇּלְתּוֹ","נֵעׇרְתֶּם","נֵעׇרְתֶּן","נָפׇצְנוּ","נָפׇצְתְּ","נָפׇצְתִּי","נָפׇצְתָּ","נׇגְהֲךָ","נׇגְהֲכֶם","נׇגְהֲכֶן","נׇגְהִי","נׇגְהֵי","נׇגְהֵיהֶם","נׇגְהֵיהֶן","נׇגְהֵיכֶם","נׇגְהֵיכֶן","נׇגְהֵךְ","נׇגְהֵנוּ","נׇגְהָהּ","נׇגְהָם","נׇגְהָן","נׇגְהוֹ","נׇחְבַּר","נׇחְבָּא","נׇחְדַּר","נׇחְזַק","נׇחְלַט","נׇחְלַם","נׇחְשַׁב","נׇחְשַׁךְ","נׇצְרִי","נׇצְרִיִּים","נׇצְרִיּוֹת","נׇצְרִית","סִיׇּמְתְּךָ","סִיׇּמְתְּכֶם","סִיׇּמְתְּכֶן","סִיׇּמְתִּי","סִיׇּמְתֵּךְ","סִיׇּמְתֵּנוּ","סִיׇּמְתָּהּ","סִיׇּמְתָּם","סִיׇּמְתָּן","סִיׇּמְתּוֹ","סַגְסׇגְתְּךָ","סַגְסׇגְתְּכֶם","סַגְסׇגְתְּכֶן","סַגְסׇגְתִּי","סַגְסׇגְתֵּךְ","סַגְסׇגְתֵּנוּ","סַגְסׇגְתָּהּ","סַגְסׇגְתָּם","סַגְסׇגְתָּן","סַגְסׇגְתּוֹ","עׇבְיְךָ","עׇבְיְכֶם","עׇבְיְכֶן","עׇבְיִי","עׇבְיֵךְ","עׇבְיֵנוּ","עׇבְיָהּ","עׇבְיָם","עׇבְיָן","עׇבְיוֹ","עׇגְנְךָ","עׇגְנְכֶם","עׇגְנְכֶן","עׇגְנִי","עׇגְנֵי","עׇגְנֵיהֶם","עׇגְנֵיהֶן","עׇגְנֵיכֶם","עׇגְנֵיכֶן","עׇגְנֵךְ","עׇגְנֵנוּ","עׇגְנָהּ","עׇגְנָם","עׇגְנָן","עׇגְנוֹ","עׇדְפְּךָ","עׇדְפְּכֶם","עׇדְפְּכֶן","עׇדְפִּי","עׇדְפֵּךְ","עׇדְפֵּנוּ","עׇדְפֵי","עׇדְפֵיהֶם","עׇדְפֵיהֶן","עׇדְפֵיכֶם","עׇדְפֵיכֶן","עׇדְפָּהּ","עׇדְפָּם","עׇדְפָּן","עׇדְפּוֹ","עׇמְקְךָ","עׇמְקְכֶם","עׇמְקְכֶן","עׇמְקִי","עׇמְקֵי","עׇמְקֵיהֶם","עׇמְקֵיהֶן","עׇמְקֵיכֶם","עׇמְקֵיכֶן","עׇמְקֵךְ","עׇמְקֵנוּ","עׇמְקָהּ","עׇמְקָם","עׇמְקָן","עׇמְקוֹ","עׇנְיְךָ","עׇנְיְכֶם","עׇנְיְכֶן","עׇנְיִי","עׇנְיֵךְ","עׇנְיֵנוּ","עׇנְיָהּ","עׇנְיָם","עׇנְיָן","עׇנְיוֹ","עׇנְשְׁךָ","עׇנְשְׁכֶם","עׇנְשְׁכֶן","עׇנְשִׁי","עׇנְשֵׁי","עׇנְשֵׁיהֶם","עׇנְשֵׁיהֶן","עׇנְשֵׁיכֶם","עׇנְשֵׁיכֶן","עׇנְשֵׁךְ","עׇנְשֵׁנוּ","עׇנְשָׁהּ","עׇנְשָׁם","עׇנְשָׁן","עׇנְשׁוֹ","עׇצְמַת","עׇצְמַתְכֶם","עׇצְמַתְכֶן","עׇצְמָה","עׇצְמָתְךָ","עׇצְמָתִי","עׇצְמָתֵךְ","עׇצְמָתֵנוּ","עׇצְמָתָהּ","עׇצְמָתָם","עׇצְמָתָן","עׇצְמָתוֹ","עׇרְלַת","עׇרְלַתְכֶם","עׇרְלַתְכֶן","עׇרְלָה","עׇרְלָתְךָ","עׇרְלָתִי","עׇרְלָתֵךְ","עׇרְלָתֵנוּ","עׇרְלָתָהּ","עׇרְלָתָם","עׇרְלָתָן","עׇרְלָתוֹ","עׇרְלוֹת","עׇרְלוֹתֵיהֶם","עׇרְלוֹתֵיהֶן","עׇרְלוֹתֵיכֶם","עׇרְלוֹתֵיכֶן","עׇרְלוֹתֵינוּ","עׇרְלוֹתַי","עׇרְלוֹתַיִךְ","עׇרְלוֹתָיו","עׇרְמַת","עׇרְמַתְכֶם","עׇרְמַתְכֶן","עׇרְמָה","עׇרְמָתְךָ","עׇרְמָתִי","עׇרְמָתֵךְ","עׇרְמָתֵנוּ","עׇרְמָתָהּ","עׇרְמָתָם","עׇרְמָתָן","עׇרְמָתוֹ","עׇשְׁרְךָ","עׇשְׁרְכֶם","עׇשְׁרְכֶן","עׇשְׁרִי","עׇשְׁרֵךְ","עׇשְׁרֵנוּ","עׇשְׁרָהּ","עׇשְׁרָם","עׇשְׁרָן","עׇשְׁרוֹ","פִּרְסׇמְתְּךָ","פִּרְסׇמְתְּכֶם","פִּרְסׇמְתְּכֶן","פִּרְסׇמְתִּי","פִּרְסׇמְתֵּךְ","פִּרְסׇמְתֵּנוּ","פִּרְסׇמְתָּהּ","פִּרְסׇמְתָּם","פִּרְסׇמְתָּן","פִּרְסׇמְתּוֹ","צִפׇּרְנְךָ","צִפׇּרְנְכֶם","צִפׇּרְנְכֶן","צִפׇּרְנִי","צִפׇּרְנִים","צִפׇּרְנֵי","צִפׇּרְנֵיהֶם","צִפׇּרְנֵיהֶן","צִפׇּרְנֵיכֶם","צִפׇּרְנֵיכֶן","צִפׇּרְנֵינוּ","צִפׇּרְנֵךְ","צִפׇּרְנֵנוּ","צִפׇּרְנַי","צִפׇּרְנַיִךְ","צִפׇּרְנַיִם","צִפׇּרְנָהּ","צִפׇּרְנָיו","צִפׇּרְנָם","צִפׇּרְנָן","צִפׇּרְנוֹ","צׇמְתְּךָ","צׇמְתְּכֶם","צׇמְתְּכֶן","צׇמְתִּי","צׇמְתֵּךְ","צׇמְתֵּנוּ","צׇמְתֵי","צׇמְתֵיהֶם","צׇמְתֵיהֶן","צׇמְתֵיכֶם","צׇמְתֵיכֶן","צׇמְתָּהּ","צׇמְתָּם","צׇמְתָּן","צׇמְתּוֹ","צׇפְנְךָ","צׇפְנְכֶם","צׇפְנְכֶן","צׇפְנִי","צׇפְנֵי","צׇפְנֵיהֶם","צׇפְנֵיהֶן","צׇפְנֵיכֶם","צׇפְנֵיכֶן","צׇפְנֵךְ","צׇפְנֵנוּ","צׇפְנָהּ","צׇפְנָם","צׇפְנָן","צׇפְנוֹ","צׇרְכְּךָ","צׇרְכְּכֶם","צׇרְכְּכֶן","צׇרְכִּי","צׇרְכֵּךְ","צׇרְכֵּנוּ","צׇרְכֵי","צׇרְכֵיהֶם","צׇרְכֵיהֶן","צׇרְכֵיכֶם","צׇרְכֵיכֶן","צׇרְכָּהּ","צׇרְכָּם","צׇרְכָּן","צׇרְכּוֹ","קִבׇּלְתְּךָ","קִבׇּלְתְּכֶם","קִבׇּלְתְּכֶן","קִבׇּלְתִּי","קִבׇּלְתֵּךְ","קִבׇּלְתֵּנוּ","קִבׇּלְתָּהּ","קִבׇּלְתָּם","קִבׇּלְתָּן","קִבׇּלְתּוֹ","קׇבְצְךָ","קׇבְצְכֶם","קׇבְצְכֶן","קׇבְצִי","קׇבְצֵי","קׇבְצֵיהֶם","קׇבְצֵיהֶן","קׇבְצֵיכֶם","קׇבְצֵיכֶן","קׇבְצֵךְ","קׇבְצֵנוּ","קׇבְצָהּ","קׇבְצָם","קׇבְצָן","קׇבְצוֹ","קׇדְקוֹד","קׇדְקוֹדְךָ","קׇדְקוֹדְכֶם","קׇדְקוֹדְכֶן","קׇדְקוֹדִי","קׇדְקוֹדִים","קׇדְקוֹדֵי","קׇדְקוֹדֵיהֶם","קׇדְקוֹדֵיהֶן","קׇדְקוֹדֵיכֶם","קׇדְקוֹדֵיכֶן","קׇדְקוֹדֵינוּ","קׇדְקוֹדֵךְ","קׇדְקוֹדֵנוּ","קׇדְקוֹדַי","קׇדְקוֹדַיִךְ","קׇדְקוֹדָהּ","קׇדְקוֹדָיו","קׇדְקוֹדָם","קׇדְקוֹדָן","קׇדְקוֹדוֹ","קׇדְשְׁךָ","קׇדְשְׁכֶם","קׇדְשְׁכֶן","קׇדְשִׁי","קׇדְשֵׁי","קׇדְשֵׁיהֶם","קׇדְשֵׁיהֶן","קׇדְשֵׁיכֶם","קׇדְשֵׁיכֶן","קׇדְשֵׁךְ","קׇדְשֵׁנוּ","קׇדְשָׁהּ","קׇדְשָׁם","קׇדְשָׁן","קׇדְשׁוֹ","קׇטְבְּךָ","קׇטְבְּכֶם","קׇטְבְּכֶן","קׇטְבִּי","קׇטְבֵּךְ","קׇטְבֵּנוּ","קׇטְבֵי","קׇטְבֵיהֶם","קׇטְבֵיהֶן","קׇטְבֵיכֶם","קׇטְבֵיכֶן","קׇטְבָּהּ","קׇטְבָּם","קׇטְבָּן","קׇטְבּוֹ","קׇטְרְךָ","קׇטְרְכֶם","קׇטְרְכֶן","קׇטְרִי","קׇטְרֵי","קׇטְרֵיהֶם","קׇטְרֵיהֶן","קׇטְרֵיכֶם","קׇטְרֵיכֶן","קׇטְרֵךְ","קׇטְרֵנוּ","קׇטְרָהּ","קׇטְרָם","קׇטְרָן","קׇטְרוֹ","קׇמְצְךָ","קׇמְצְכֶם","קׇמְצְכֶן","קׇמְצִי","קׇמְצֵי","קׇמְצֵיהֶם","קׇמְצֵיהֶן","קׇמְצֵיכֶם","קׇמְצֵיכֶן","קׇמְצֵךְ","קׇמְצֵנוּ","קׇמְצָהּ","קׇמְצָם","קׇמְצָן","קׇמְצוֹ","קׇצְרְךָ","קׇצְרְכֶם","קׇצְרְכֶן","קׇצְרִי","קׇצְרֵי","קׇצְרֵיהֶם","קׇצְרֵיהֶן","קׇצְרֵיכֶם","קׇצְרֵיכֶן","קׇצְרֵךְ","קׇצְרֵנוּ","קׇצְרָהּ","קׇצְרָם","קׇצְרָן","קׇצְרוֹ","קׇרְבַּן","קׇרְבַּנְכֶם","קׇרְבַּנְכֶן","קׇרְבָּן","קׇרְבָּנְךָ","קׇרְבָּנִי","קׇרְבָּנֵךְ","קׇרְבָּנֵנוּ","קׇרְבָּנָהּ","קׇרְבָּנָם","קׇרְבָּנָן","קׇרְבָּנוֹ","קׇרְבָּנוֹת","קׇרְבָּנוֹתֵיהֶם","קׇרְבָּנוֹתֵיהֶן","קׇרְבָּנוֹתֵיכֶם","קׇרְבָּנוֹתֵיכֶן","קׇרְבָּנוֹתֵינוּ","קׇרְבָּנוֹתַי","קׇרְבָּנוֹתַיִךְ","קׇרְבָּנוֹתָיו","קׇשְׁיְךָ","קׇשְׁיְכֶם","קׇשְׁיְכֶן","קׇשְׁיִי","קׇשְׁיֵךְ","קׇשְׁיֵנוּ","קׇשְׁיָהּ","קׇשְׁיָם","קׇשְׁיָן","קׇשְׁיוֹ","רׇבְדְּךָ","רׇבְדְּכֶם","רׇבְדְּכֶן","רׇבְדִּי","רׇבְדֵּךְ","רׇבְדֵּנוּ","רׇבְדֵי","רׇבְדֵיהֶם","רׇבְדֵיהֶן","רׇבְדֵיכֶם","רׇבְדֵיכֶן","רׇבְדָּהּ","רׇבְדָּם","רׇבְדָּן","רׇבְדּוֹ","רׇבְעֲךָ","רׇבְעֲכֶם","רׇבְעֲכֶן","רׇבְעִי","רׇבְעֵי","רׇבְעֵיהֶם","רׇבְעֵיהֶן","רׇבְעֵיכֶם","רׇבְעֵיכֶן","רׇבְעֵךְ","רׇבְעֵנוּ","רׇבְעָהּ","רׇבְעָם","רׇבְעָן","רׇבְעוֹ","רׇגְעֲךָ","רׇגְעֲכֶם","רׇגְעֲכֶן","רׇגְעִי","רׇגְעֵי","רׇגְעֵיהֶם","רׇגְעֵיהֶן","רׇגְעֵיכֶם","רׇגְעֵיכֶן","רׇגְעֵךְ","רׇגְעֵנוּ","רׇגְעָהּ","רׇגְעָם","רׇגְעָן","רׇגְעוֹ","רׇחְבְּךָ","רׇחְבְּכֶם","רׇחְבְּכֶן","רׇחְבִּי","רׇחְבֵּךְ","רׇחְבֵּנוּ","רׇחְבָּהּ","רׇחְבָּם","רׇחְבָּן","רׇחְבּוֹ","רׇטְבְּךָ","רׇטְבְּכֶם","רׇטְבְּכֶן","רׇטְבִּי","רׇטְבֵּךְ","רׇטְבֵּנוּ","רׇטְבֵי","רׇטְבֵיהֶם","רׇטְבֵיהֶן","רׇטְבֵיכֶם","רׇטְבֵיכֶן","רׇטְבָּהּ","רׇטְבָּם","רׇטְבָּן","רׇטְבּוֹ","רׇשְׁמְךָ","רׇשְׁמְכֶם","רׇשְׁמְכֶן","רׇשְׁמִי","רׇשְׁמֵי","רׇשְׁמֵיהֶם","רׇשְׁמֵיהֶן","רׇשְׁמֵיכֶם","רׇשְׁמֵיכֶן","רׇשְׁמֵךְ","רׇשְׁמֵנוּ","רׇשְׁמָהּ","רׇשְׁמָם","רׇשְׁמָן","רׇשְׁמוֹ","רׇתְמְךָ","רׇתְמְכֶם","רׇתְמְכֶן","רׇתְמִי","רׇתְמֵי","רׇתְמֵיהֶם","רׇתְמֵיהֶן","רׇתְמֵיכֶם","רׇתְמֵיכֶן","רׇתְמֵךְ","רׇתְמֵנוּ","רׇתְמָהּ","רׇתְמָם","רׇתְמָן","רׇתְמוֹ","שְׁלׇשְׁתְּכֶם","שְׁלׇשְׁתְּכֶן","שְׁלׇשְׁתֵּנוּ","שְׁלׇשְׁתָּם","שְׁלׇשְׁתָּן","שִׁבׇּלְתְּךָ","שִׁבׇּלְתְּכֶם","שִׁבׇּלְתְּכֶן","שִׁבׇּלְתִּי","שִׁבׇּלְתֵּךְ","שִׁבׇּלְתֵּנוּ","שִׁבׇּלְתָּהּ","שִׁבׇּלְתָּם","שִׁבׇּלְתָּן","שִׁבׇּלְתּוֹ","שׇׁוְיְךָ","שׇׁוְיְכֶם","שׇׁוְיְכֶן","שׇׁוְיִי","שׇׁוְיֵךְ","שׇׁוְיֵנוּ","שׇׁוְיָהּ","שׇׁוְיָם","שׇׁוְיָן","שׇׁוְיוֹ","שׇׁחְדְּךָ","שׇׁחְדְּכֶם","שׇׁחְדְּכֶן","שׇׁחְדִּי","שׇׁחְדֵּךְ","שׇׁחְדֵּנוּ","שׇׁחְדָּהּ","שׇׁחְדָּם","שׇׁחְדָּן","שׇׁחְדּוֹ","שׇׁנְיְךָ","שׇׁנְיְכֶם","שׇׁנְיְכֶן","שׇׁנְיִי","שׇׁנְיֵךְ","שׇׁנְיֵנוּ","שׇׁנְיָהּ","שׇׁנְיָם","שׇׁנְיָן","שׇׁנְיוֹ","שׇׁרְשְׁךָ","שׇׁרְשְׁכֶם","שׇׁרְשְׁכֶן","שׇׁרְשִׁי","שׇׁרְשֵׁי","שׇׁרְשֵׁיהֶם","שׇׁרְשֵׁיהֶן","שׇׁרְשֵׁיכֶם","שׇׁרְשֵׁיכֶן","שׇׁרְשֵׁךְ","שׇׁרְשֵׁנוּ","שׇׁרְשָׁהּ","שׇׁרְשָׁם","שׇׁרְשָׁן","שׇׁרְשׁוֹ","תִּזְמׇרְתְּךָ","תִּזְמׇרְתְּכֶם","תִּזְמׇרְתְּכֶן","תִּזְמׇרְתִּי","תִּזְמׇרְתֵּךְ","תִּזְמׇרְתֵּנוּ","תִּזְמׇרְתָּהּ","תִּזְמׇרְתָּם","תִּזְמׇרְתָּן","תִּזְמׇרְתּוֹ","תִּינׇקְתְּךָ","תִּינׇקְתְּכֶם","תִּינׇקְתְּכֶן","תִּינׇקְתִּי","תִּינׇקְתֵּךְ","תִּינׇקְתֵּנוּ","תִּינׇקְתָּהּ","תִּינׇקְתָּם","תִּינׇקְתָּן","תִּינׇקְתּוֹ","תִּלְבׇּשְׁתְּךָ","תִּלְבׇּשְׁתְּכֶם","תִּלְבׇּשְׁתְּכֶן","תִּלְבׇּשְׁתִּי","תִּלְבׇּשְׁתֵּךְ","תִּלְבׇּשְׁתֵּנוּ","תִּלְבׇּשְׁתָּהּ","תִּלְבׇּשְׁתָּם","תִּלְבׇּשְׁתָּן","תִּלְבׇּשְׁתּוֹ","תִּסְפׇּרְתְּךָ","תִּסְפׇּרְתְּכֶם","תִּסְפׇּרְתְּכֶן","תִּסְפׇּרְתִּי","תִּסְפׇּרְתֵּךְ","תִּסְפׇּרְתֵּנוּ","תִּסְפׇּרְתָּהּ","תִּסְפׇּרְתָּם","תִּסְפׇּרְתָּן","תִּסְפׇּרְתּוֹ","תִּסְרׇקְתְּךָ","תִּסְרׇקְתְּכֶם","תִּסְרׇקְתְּכֶן","תִּסְרׇקְתִּי","תִּסְרׇקְתֵּךְ","תִּסְרׇקְתֵּנוּ","תִּסְרׇקְתָּהּ","תִּסְרׇקְתָּם","תִּסְרׇקְתָּן","תִּסְרׇקְתּוֹ","תִּקְשׇׁרְתְּךָ","תִּקְשׇׁרְתְּכֶם","תִּקְשׇׁרְתְּכֶן","תִּקְשׇׁרְתִּי","תִּקְשׇׁרְתֵּךְ","תִּקְשׇׁרְתֵּנוּ","תִּקְשׇׁרְתָּהּ","תִּקְשׇׁרְתָּם","תִּקְשׇׁרְתָּן","תִּקְשׇׁרְתּוֹ","תַּחְפׇּשְׂתְּךָ","תַּחְפׇּשְׂתְּכֶם","תַּחְפׇּשְׂתְּכֶן","תַּחְפׇּשְׂתִּי","תַּחְפׇּשְׂתֵּךְ","תַּחְפׇּשְׂתֵּנוּ","תַּחְפׇּשְׂתָּהּ","תַּחְפׇּשְׂתָּם","תַּחְפׇּשְׂתָּן","תַּחְפׇּשְׂתּוֹ","תַּרְנְגׇלְתְּךָ","תַּרְנְגׇלְתְּכֶם","תַּרְנְגׇלְתְּכֶן","תַּרְנְגׇלְתִּי","תַּרְנְגׇלְתֵּךְ","תַּרְנְגׇלְתֵּנוּ","תַּרְנְגׇלְתָּהּ","תַּרְנְגׇלְתָּם","תַּרְנְגׇלְתָּן","תַּרְנְגׇלְתּוֹ","תׇּחְבְּאִי","תׇּחְבְּאוּ","תׇּחְבְּרִי","תׇּחְבְּרוּ","תׇּחְבֶּאנָה","תׇּחְבַּר","תׇּחְבַּרְנָה","תׇּחְבָּא","תׇּחְדְּרִי","תׇּחְדְּרוּ","תׇּחְדַּר","תׇּחְדַּרְנָה","תׇּחְזְקִי","תׇּחְזְקוּ","תׇּחְזַק","תׇּחְזַקְנָה","תׇּחְלְטִי","תׇּחְלְטוּ","תׇּחְלְמִי","תׇּחְלְמוּ","תׇּחְלַט","תׇּחְלַטְנָה","תׇּחְלַם","תׇּחְלַמְנָה","תׇּחְשְׁבִי","תׇּחְשְׁבוּ","תׇּחְשְׁכִי","תׇּחְשְׁכוּ","תׇּחְשַׁב","תׇּחְשַׁבְנָה","תׇּחְשַׁךְ","תׇּחְשַׁכְנָה","תׇּכְנְךָ","תׇּכְנְכֶם","תׇּכְנְכֶן","תׇּכְנִי","תׇּכְנִיּוֹת","תׇּכְנִיּוֹתֵיהֶם","תׇּכְנִיּוֹתֵיהֶן","תׇּכְנִיּוֹתֵיכֶם","תׇּכְנִיּוֹתֵיכֶן","תׇּכְנִיּוֹתֵינוּ","תׇּכְנִיּוֹתַי","תׇּכְנִיּוֹתַיִךְ","תׇּכְנִיּוֹתָיו","תׇּכְנִית","תׇּכְנִיתְךָ","תׇּכְנִיתְכֶם","תׇּכְנִיתְכֶן","תׇּכְנִיתִי","תׇּכְנִיתֵךְ","תׇּכְנִיתֵנוּ","תׇּכְנִיתָהּ","תׇּכְנִיתָם","תׇּכְנִיתָן","תׇּכְנִיתוֹ","תׇּכְנֵי","תׇּכְנֵיהֶם","תׇּכְנֵיהֶן","תׇּכְנֵיכֶם","תׇּכְנֵיכֶן","תׇּכְנֵךְ","תׇּכְנֵנוּ","תׇּכְנַת","תׇּכְנַתְכֶם","תׇּכְנַתְכֶן","תׇּכְנָה","תׇּכְנָהּ","תׇּכְנָם","תׇּכְנָן","תׇּכְנָתְךָ","תׇּכְנָתִי","תׇּכְנָתֵךְ","תׇּכְנָתֵנוּ","תׇּכְנָתָהּ","תׇּכְנָתָם","תׇּכְנָתָן","תׇּכְנָתוֹ","תׇּכְנוֹ","תׇּקְפְּךָ","תׇּקְפְּכֶם","תׇּקְפְּכֶן","תׇּקְפִּי","תׇּקְפֵּךְ","תׇּקְפֵּנוּ","תׇּקְפֵי","תׇּקְפֵיהֶם","תׇּקְפֵיהֶן","תׇּקְפֵיכֶם","תׇּקְפֵיכֶן","תׇּקְפָּהּ","תׇּקְפָּם","תׇּקְפָּן","תׇּקְפּוֹ"];
+var QATAN_PAR_FORME = null;
+// Une forme : lettre puis signes, sans le maqaf (U+05BE), qui sépare deux mots.
+var MOT_HEBREU = /[א-ת][֑-ֽֿ-ׇ]*(?:[א-ת][֑-ֽֿ-ׇ]*)*/g;
+function qatanMot(w){
+  if(!QATAN_PAR_FORME){
+    QATAN_PAR_FORME={};
+    for(var q=0;q<QATAN.length;q++) QATAN_PAR_FORME[QATAN[q].replace(/ׇ/g,'ָ')]=QATAN[q];
+  }
+  if(QATAN_PAR_FORME[w]) return QATAN_PAR_FORME[w];
+  // Après une à trois lettres préfixes (ב ו ה ל מ ש כ), comme la règle de כל.
+  var p=w.match(/^((?:[בוהלמשכ][֑-ׇ]*){1,3})/);
+  if(p){
+    var t=p[1].match(/[א-ת][֑-ׇ]*/g);
+    for(var n=t.length;n>=1;n--){
+      var pre=t.slice(0,n).join(''), reste=w.slice(pre.length);
+      if(QATAN_PAR_FORME[reste]) return pre+QATAN_PAR_FORME[reste];
+    }
+  }
+  // Devant un hataf qamats, le qamats se lit « o » (צָהֳרַיִם, tsohorayim : 604 sur 604 dans Pealim), sauf celui de
+  // l'article (הָ, et בָּ לָ כָּ qui l'absorbent : בָּאֳנִיָּה), en tête de mot ou après ses seuls préfixes (ב ו ה ל
+  // מ ש כ, trois au plus : וְהָאֳנִיָּה, מֵהָאֳנִיָּה).
+  return w.replace(/([א-ת])([֑-ׇ]*)ָ([֑-ׇ]*)(?=[א-ת][֑-ֲִ-ׇ]*ֳ)/g,
+    function(m, l, a, b, o){
+      return (/[הבלכ]/.test(l) && /^(?:[בוהלמשכ][֑-ׇ]*){0,3}$/.test(w.slice(0,o))) ? m : l+a+'ׇ'+b;
+    });
+}
+// Le texte, chaque mot hébreu au qamats qatan de la liste ou de la règle du hataf qamats ; le reste tel quel.
+function qatanEcrit(s){ return (s||'').replace(MOT_HEBREU, qatanMot); }
 // ---------- Translittération automatique depuis le nikud ----------
 function he2tr(he){
   var V={}; V[0x05B7]='a'; V[0x05B8]='a'; V[0x05B2]='a'; V[0x05B5]='e'; V[0x05B6]='e'; V[0x05B1]='e';
   V[0x05B4]='i'; V[0x05B9]='o'; V[0x05BA]='o'; V[0x05B3]='o'; V[0x05BB]='u';
   V[0x05C7]='o';  // kamats katan écrit comme tel (חׇפְשִׁי) : « o », comme celui de כל
-  var out='', s=(he||'').trim(), wordStart=true;
+  var out='', s=qatanEcrit((he||'').trim()), wordStart=true;
   // Sans aucun nikoud (voyelle, chva, dagesh, point du shin ; cantillation, meteg, rafé et maqaf n'en
   // sont pas), pas de lecture déterministe (בלגרד, צה"ל) : aucune plutôt qu'un squelette faux.
   if(/[\u05D0-\u05EA]/.test(s) && !/[\u05B0-\u05BC\u05C1\u05C2\u05C7]/.test(s)) return '';
@@ -1264,7 +1332,7 @@ function he2tr(he){
     var j=i+1, marks=[];
     while(j<s.length){ var c=s.charCodeAt(j); if(c>=0x0591&&c<=0x05C7){ marks.push(c); j++; } else break; }
     function has(m){ return marks.indexOf(m)!==-1; }
-    // Le yod qui suit clôt-il le mot ? (sert au cas de l'alef muet : achra'i)
+    // Le yod qui suit clôt-il le mot ? (sert au cas de l'alef muet : aẖra'i)
     var yodFinal=false;
     if(s[j]==='י'){
       yodFinal=true;
@@ -1280,7 +1348,7 @@ function he2tr(he){
     switch(ch){
       // Standard de translittération (flashcards/docs/TRANSLITTERATION.md) : ע = ' partout
       // ('ivrit, be'er, rega') ; א = ' entre deux voyelles (tsme'ah), et devant un yod FINAL
-      // porteur du i, où l'alef s'entend également (achra'i, et non achray).
+      // porteur du i, où l'alef s'entend également (aẖra'i, et non aẖray).
       case 'א': cons=(!wordStart && /[aeiou]$/.test(out) && (hasVowel || yodFinal))?"'":''; break;
       case 'ע': cons="'"; break;
       case 'ב': cons=has(0x05BC)?'b':'v'; break;
@@ -1292,7 +1360,7 @@ function he2tr(he){
         if(has(0x05B9)||has(0x05BA)){ out+='o'; wordStart=false; continue; }
         cons='v'; break;
       case 'ז': cons='z'; break;
-      case 'ח': cons='ch'; break;                    // standard : ח = ch
+      case 'ח': cons='ẖ'; break;                     // standard : ח = ẖ (U+1E96, l'Académie, transcription simple)
       case 'ט': cons='t'; break;
       case 'י': cons='y'; break;
       case 'כ': cons=has(0x05BC)?'k':'kh'; break;    // standard : כ sans daguech = kh
@@ -1310,21 +1378,28 @@ function he2tr(he){
       case 'ת': cons='t'; break;
       default: cons=(ch===' ')?' ':(/[a-z]/i.test(ch)?ch:''); break;
     }
-    // Patach furtif : la voyelle se lit avant la gutturale finale (koach, yode'a).
+    // Patach furtif : la voyelle se lit avant la gutturale finale (koaẖ, yode'a).
     if(isFinal && has(0x05B7)){
-      if(ch==='ח'){ out+='ach'; wordStart=false; continue; }
+      if(ch==='ח'){ out+='aẖ'; wordStart=false; continue; }
       if(ch==='ע'){ out+="'a"; wordStart=false; continue; }
     }
+    // La consonne précédente clôt-elle une syllabe (aucune voyelle après elle) ? Sert au shva qui suit.
+    // Un yod lettre-voyelle (iy, ey : le « i » d'internet, le « ei » de beintayim) ne ferme pas la syllabe.
+    var apresFermee=out.length>0 && /[a-zẖ']$/.test(out) && !/[aeiou]$/.test(out) && !/[ie]y$/.test(out);
     out+=cons;
     // Kamats katan : dans la racine כל le kamats se lit « o », jamais « a »
-    // (kol, bekhol, lekhol). C'est la seule occurrence assez fréquente et assez
-    // sûre pour être codée — le kamats katan général dépend de la syllabe fermée
-    // non accentuée, que ce translittérateur ne sait pas voir, et le coder « au
-    // jugé » régresserait ailleurs.
+    // (kol, bekhol, lekhol). Le kamats katan général dépend de la syllabe fermée
+    // non accentuée, que ce translittérateur ne sait pas voir : une règle « au
+    // jugé » régresserait ailleurs (חָכְמָה ẖokhmah mais חָכְמוּ ẖakhmu). Hors
+    // de כל, il vient de la liste des formes de Pealim et de la règle du hataf
+    // qamats (qatanEcrit, plus haut), écrit U+05C7 avant la lecture.
     // ⚠️ Et seulement si ce ל CLÔT le mot. Sans cette condition la règle
     // sur-applique : dans כַּלְכָּלִי (kalkali) le second כ porte un kamats
     // gadol suivi d'un ל non final, et le mot sortirait « kalkoli ».
-    if(has(0x05B8) && (ch==='כ'||ch==='ך') && s[j]==='ל'){
+    // ⚠️ Et seulement si ce כ ouvre le mot ou suit ses seuls préfixes (ב ו ה ל מ ש כ, trois au plus) :
+    // sans cela מַאֲכָל sortait « ma'akhol » et הֵיכָל « heikhol ».
+    var avant=s.slice(s.lastIndexOf(' ',i)+1,i).replace(/[^\u05D0-\u05EA]/g,'');
+    if(has(0x05B8) && (ch==='כ'||ch==='ך') && s[j]==='ל' && avant.length<=3 && /^[בוהלמשכ]*$/.test(avant)){
       var r=j+1;
       while(r<s.length && s.charCodeAt(r)>=0x0591 && s.charCodeAt(r)<=0x05C7) r++;
       if(r>=s.length || s[r]===' '){ out+='o'; wordStart=false; continue; }
@@ -1337,6 +1412,9 @@ function he2tr(he){
     // non boddim) — la gémination n'est pas prononçable, l'hébreu insère la
     // voyelle. s[j] est la lettre suivante, les signes ayant été consommés.
     else if(!emitted && cons && cons!==' ' && has(0x05B0) && s[j]===ch) out+='e';
+    // Shva après une syllabe fermée : il s'entend, l'hébreu ne serre pas trois consonnes (yisre'eli, tilbeshi,
+    // yilmedu, margelim) ; jamais en fin de mot (akhalt, at).
+    else if(!emitted && !wordStart && apresFermee && cons && cons!==' ' && has(0x05B0) && !isFinal) out+='e';
     if(ch===' ') wordStart=true; else if(cons||emitted) wordStart=false;
   }
   out=out.replace(/iy(?![aeiou])/g,'i');
@@ -1344,12 +1422,15 @@ function he2tr(he){
   // Patach + yod muet + vav : le yod ne s'entend pas (akhshav, et non akhshayv).
   // Mesuré : exact +20, replié +27, distance −30 — gain strict sur les trois.
   out=out.replace(/ayv(?![aeiou])/g,'av');
-  out=out.replace(/'y(?=\s|$)/g,"'i");     // alef + yod final : achra'i, et non achra'y
+  out=out.replace(/'y(?=\s|$)/g,"'i");     // alef + yod final : aẖra'i, et non aẖra'y
   // Le hé final se garde (standard : atah, zeh, morah).
   return out;
 }
+// ẖ (U+1E96, ou h suivi du macron souscrit U+0331) se replie en « ch », la graphie d'avant, AVANT toute autre règle :
+// replié en « h », il formerait un digramme avec la lettre d'avant (lokẖim en « lokh… », pẖadim en « ph… » → f).
+function sansHetSouligne(s){ return s.replace(/\u1E96|[hH]\u0331/g,'ch'); }
 function trKey(s){
-  s=(s||'').toLowerCase().replace(/[^a-z]/g,'');
+  s=sansHetSouligne((s||'').toLowerCase()).replace(/[^a-z]/g,'');
   s=s.replace(/ph/g,'f').replace(/kh/g,'ch').replace(/q/g,'k').replace(/w/g,'v').replace(/tz/g,'ts');
   s=s.replace(/ou/g,'u').replace(/ch/g,'h');
   // Shva initial : il s'entend ou non selon le mot (shkufah mais ledaber, cf.
@@ -1366,7 +1447,7 @@ function trKey(s){
 // trKey arbitre une RÉPONSE : y accepter une faute est grave, il reste strict.
 // cleRecherche arbitre un RÉSULTAT : rendre un mot en trop ne coûte rien,
 // tandis que ne pas rendre le bon est un mensonge — « aucun résultat » se lit
-// « le mot n'est pas là ». D'où trois libertés que trKey ne prend pas.
+// « le mot n'est pas là ». D'où cinq libertés que trKey ne prend pas.
 //   1. Les mères de lecture ו/י sautent. data/ stocke le vocalisé en ktiv
 //      haser (מְסֻבָּךְ) : dénikoudé il donne מסבך, alors qu'on tape מסובך, en
 //      ktiv male. Sans ce pliage la recherche répond « absent » d'un mot
@@ -1379,15 +1460,34 @@ function trKey(s){
 //      dizaines. Les apostrophes tombent AVANT le découpage, sinon « yode'a »
 //      ferait deux jetons quand « yodea » n'en fait qu'un, et les deux
 //      cesseraient de se rejoindre.
-function cleRecherche(s){
-  return sansInvisibles(s).toLowerCase()
-    .normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g,'')
-    .replace(/['’׳]/g,'')
+//   4. Le maqaf (U+05BE) devient une espace AVANT le retrait des marques, dont
+//      il est (comme dans cleSaisieHe) : un dictionnaire écrit בית־ספר, on tape
+//      « בית ספר », et sans cette règle les deux mots collés ne se trouvent plus.
+//   5. « œ » et « æ », sans décomposition NFD, deviennent « oe » et « ae » APRÈS
+//      la NFD et ce retrait (« ǽ » y perd d'abord son accent) : sinon ils
+//      coupent le mot (« cœur » plié « c ur »), et « coeur », tel qu'on le tape
+//      au clavier, ne trouve rien.
+// Le noyau de Kafekar (kafekar/noyau/src/pliage.rs) plie à l'identique.
+//
+// Les traductions ont leur propre clé, cleFrancaise : une traduction française
+// n'est pas une lecture. Les règles latines rejoignent les graphies d'un mot
+// hébreu translittéré (« shabbat », « chalom ») ; sur le français elles
+// confondent des mots (« têtu » plié « tu », « poisson » plié « poison »).
+// Les deux partagent leur début, motsDeRecherche ; seule l'apostrophe y diffère.
+function motsDeRecherche(s, apostropheEspace){
+  return sansHetSouligne(sansInvisibles(s).toLowerCase())
+    .replace(/\u05BE/g,' ')
+    .normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g,'')
+    .replace(/\u0153/g,'oe').replace(/\u00E6/g,'ae')
+    .replace(/['’׳]/g, apostropheEspace ? ' ' : '')
     .replace(/[וי]/g,'')
     .replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ')
     .replace(/ף/g,'פ').replace(/ץ/g,'צ')
     .split(/[^a-zא-ת]+/)
-    .filter(Boolean)
+    .filter(Boolean);
+}
+function cleRecherche(s){
+  return motsDeRecherche(s, false)
     .map(function(m){
       if(/[א-ת]/.test(m)) return m;
       m=m.replace(/ph/g,'f').replace(/kh/g,'ch').replace(/q/g,'k').replace(/w/g,'v').replace(/tz/g,'ts');
@@ -1407,6 +1507,14 @@ function cleRecherche(s){
       return m.replace(/([^aeiou])\1/g,'$1');
     })
     .join(' ');
+}
+// La clé française d'une traduction : la casse, les accents, « œ », « æ » et la
+// ponctuation, rien d'autre (aucune règle latine). L'apostrophe y sépare deux
+// mots (« s'enfuir » → « s enfuir », que « enfuir » tapé trouve), là où
+// cleRecherche la fait tomber. Idempotente. Le noyau de Kafekar plie les
+// traductions à l'identique (plie_francais).
+function cleFrancaise(s){
+  return motsDeRecherche(s, true).join(' ');
 }
 // Expose : frVariants, checkAnswer, answerHtml — Utilise : he2tr/trKey/normHe/cleSaisieHe/editDist (02), formsHtml/noteHtml (10), state (99)
 
@@ -1503,7 +1611,8 @@ function savePrefs(){
 const SESS_KEY='sess_v1';
 let bootResumed=false;
 function sessSave(){
-  if(!document.getElementById('study').classList.contains('active')) return;
+  // La session d'une carte (startCarte, 09) n'entre pas dans l'instantané : celui d'avant reste.
+  if(state.session==='carte' || !document.getElementById('study').classList.contains('active')) return;
   try{
     sessionStorage.setItem(SESS_KEY, JSON.stringify({
       queueIds: state.queue.map(cardId), origIds: state.origQueue.map(cardId),
@@ -1635,7 +1744,7 @@ function updateSpeaker(){
   }
   btn.classList.toggle('hide', !(TTS_OK && hebrewVisible));
 }
-// Expose : nivOk, themeOk, runSearch, buildChips, segPick, refreshAdvSub, applyFoldState, updateStart, limitPool, SPK_SVG, catCounts, nivCounts, themeCounts, catsEl, nivEl, themeEl — Utilise : state (99), CARDS (05), escapeHtml (01), he2tr/cleRecherche (02), speak/bindTap (06/11), savePrefs/sessRestore (04), applyPrefs/perfReport (13), refreshSrsUi (08), FORME_LBL (10)
+// Expose : nivOk, themeOk, runSearch, buildChips, segPick, refreshAdvSub, applyFoldState, updateStart, limitPool, SPK_SVG, catCounts, nivCounts, themeCounts, catsEl, nivEl, themeEl — Utilise : state (99), CARDS (05), escapeHtml (01), he2tr/cleRecherche/cleFrancaise (02), speak/bindTap (06/11), savePrefs/sessRestore (04), applyPrefs/perfReport (13), refreshSrsUi (08), FORME_LBL (10)
 
 // ================= Niveaux de difficulté (CECRL) =================
 // Le carnet stocke le CECRL fin (data-niveau="A1"…"C1") ; l'app l'affiche en
@@ -1674,28 +1783,34 @@ function indexRecherche(){
   if(SEARCH_INDEX && SEARCH_INDEX_SRC === CARDS) return SEARCH_INDEX;
   SEARCH_INDEX_SRC = CARDS;
   SEARCH_INDEX = CARDS.map(c=>{
-    const hay=[c.fr, c.he, c.he_plain, c.tr, he2tr(c.he)];
+    const hay=[c.he, c.he_plain, c.tr, he2tr(c.he)];
     if(c.forms) c.forms.forEach(f=>{ hay.push(f.he, f.tr, he2tr(f.he)); });
-    // `cle` sert à TROUVER (tout, formes comprises), les trois autres à
-    // CLASSER : chercher שלום et lire לְשַׁלֵּם en tête est presque aussi
-    // décourageant que ne rien trouver. Le squelette consonantique fait se
-    // rencontrer des mots d'une même racine — c'est voulu, mais le mot
-    // exactement demandé passe devant.
+    // `cle` et `cleFr` servent à TROUVER (tout, formes comprises), les trois
+    // autres à CLASSER : chercher שלום et lire לְשַׁלֵּם en tête est presque
+    // aussi décourageant que ne rien trouver. Le squelette consonantique fait
+    // se rencontrer des mots d'une même racine — c'est voulu, mais le mot
+    // exactement demandé passe devant. La glose a sa clé à elle, cleFrancaise
+    // (02) : une traduction n'est pas une lecture, « têtu » ne doit pas trouver
+    // « tu » ; sa variante sans apostrophe garde « aujourdhui » trouvable.
+    const fr = c.fr || '';
     return {
       cle: cleRecherche(hay.filter(Boolean).join(' ')),
+      cleFr: /['’]/.test(fr) ? cleFrancaise(fr) + ' ' + cleFrancaise(fr.replace(/['’]/g,'')) : cleFrancaise(fr),
       he:  cleRecherche(c.he),
       tr:  cleRecherche(c.tr || he2tr(c.he)),
-      fr:  cleRecherche(c.fr || '')
+      fr:  cleFrancaise(fr)
     };
   });
   return SEARCH_INDEX;
 }
 // 2 : le mot demandé, exactement. 1 : le mot commence par ce qu'on a tapé —
 // c'est la frappe en cours. 0 : la correspondance est ailleurs (une forme
-// fléchie, un exemple, une racine voisine).
-function rangResultat(e, q){
-  if(e.he === q || e.tr === q || e.fr === q) return 2;
-  if(e.he.indexOf(q) === 0 || e.tr.indexOf(q) === 0 || e.fr.indexOf(q) === 0) return 1;
+// fléchie, un exemple, une racine voisine). L'hébreu et la lecture se
+// comparent à la clé latine `q`, la glose à la clé française `qf` ; chacune
+// seulement non vide (`''.indexOf(…)` rend 0).
+function rangResultat(e, q, qf){
+  if((q && (e.he === q || e.tr === q)) || (qf && e.fr === qf)) return 2;
+  if((q && (e.he.indexOf(q) === 0 || e.tr.indexOf(q) === 0)) || (qf && e.fr.indexOf(qf) === 0)) return 1;
   return 0;
 }
 function runSearch(){
@@ -1704,8 +1819,8 @@ function runSearch(){
   const clear = document.getElementById('search-clear');
   const raw = input.value.trim();
   clear.classList.toggle('hide', raw.length===0);
-  const q = cleRecherche(raw);
-  if(!q){ box.innerHTML=''; box.classList.add('hide'); return; }
+  const q = cleRecherche(raw), qf = cleFrancaise(raw);
+  if(!q && !qf){ box.innerHTML=''; box.classList.add('hide'); return; }
   box.classList.remove('hide');
   const idx = indexRecherche();
   // On balaie TOUT avant de couper à 80 : s'arrêter au 80e trouvé rendrait le
@@ -1713,7 +1828,9 @@ function runSearch(){
   // rencontré dans l'ordre du corpus.
   const trouves=[];
   for(let i=0;i<CARDS.length;i++){
-    if(idx[i].cle.includes(q)) trouves.push({ c: CARDS[i], r: rangResultat(idx[i], q) });
+    // `''.includes` rend vrai : chaque clé seulement non vide.
+    if((q && idx[i].cle.includes(q)) || (qf && idx[i].cleFr.includes(qf)))
+      trouves.push({ c: CARDS[i], r: rangResultat(idx[i], q, qf) });
   }
   trouves.sort((a,b)=> b.r - a.r);
   const total = trouves.length;
@@ -1953,8 +2070,9 @@ const SRS_MASTER=4;                          // boîte à partir de laquelle « 
 // Mémorise l'état SRS d'avant la dernière écriture → le verdict reste annulable
 // (« Corriger ») tant qu'aucune autre carte n'a été jouée.
 let lastRecord=null;
+// La session d'une carte (app.html?carte=, startCarte, 09) ne compte pas : rien ne s'écrit.
 function recordResult(card, good){
-  if(!card) return;
+  if(!card || state.session==='carte') return;
   const id=cardId(card), t=todayNum();
   lastRecord={ id, prev: SRS[id] ? JSON.parse(JSON.stringify(SRS[id])) : null };
   const e=SRS[id]||{box:0,due:t,seen:0,lapses:0};
@@ -2021,7 +2139,7 @@ function startReview(){
   const t2=performance.now();
   perfReport('Révision du jour', [['préparation',t1-t0],['rendu',t2-t1]], t0, t2);
 }
-// Expose : beginSession, start, finish — Utilise : state (99), CARDS (05), nivOk/themeOk/limitPool (07), shuffle (01), render (10), sessClear (04), refreshSrsUi/lastRecord (08), cardsUndo (11), perfReport (13)
+// Expose : beginSession, start, startCarte, finCarte, finish — Utilise : state (99), CARDS (05), nivOk/themeOk/limitPool (07), shuffle (01), render (10), sessClear (04), refreshSrsUi/lastRecord (08), cardsUndo (11), perfReport (13)
 // Transition setup/done → étude, commune à tous les points d'entrée (catégories,
 // révision, rejeu). `origQueue` mémorise le jeu de la session pour « Recommencer ».
 function beginSession(pool){
@@ -2046,12 +2164,32 @@ function start(){
   const t2=performance.now();
   perfReport('Départ de session', [['préparation',t1-t0],['rendu',t2-t1]], t0, t2);
 }
+// app.html?carte=<id>, le lien « Voir la carte » d'une fiche de Kafekar (init, 99) : cette carte
+// seule, en mode Cartes (recto, puis le verso et son lien « Fiche »), hors révision (recordResult,
+// 08, n'écrit rien) ; ni écrite ni effacée dans l'instantané de l'onglet (sessSave, 04), elle laisse
+// reprendre la session qu'elle interrompt ; sa fin revient à l'accueil (finish).
+let modeHorsCarte='cards';
+function startCarte(card){
+  modeHorsCarte=state.mode; state.mode='cards';   // les préférences (prefs_v1) ne sont pas écrites
+  state.session='carte';
+  state.origQueue=[card];
+  beginSession([card]);
+}
+// Fin d'une session d'une carte (finish, « Quitter » de 99) : le mode d'avant la carte revient, et
+// `carte` quitte l'adresse (les autres paramètres et l'ancre restent) : un rechargement reprend alors
+// la session interrompue de l'onglet ; pendant la carte, il la rejoue.
+function finCarte(){
+  state.mode=modeHorsCarte;
+  const u=new URL(location.href); u.searchParams.delete('carte');
+  history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+}
 
 function finish(){
-  sessClear();
+  if(state.session!=='carte') sessClear();
   document.body.classList.remove('input-mode','quiz-mode');
   refreshSrsUi();
   document.getElementById('study').classList.remove('active');
+  if(state.session==='carte'){ finCarte(); document.getElementById('setup').classList.remove('hidden'); return; }
   document.getElementById('done').classList.add('active');
   document.getElementById('barfill').style.transform='scaleX(1)';
   document.querySelector('.bar').setAttribute('aria-valuenow', state.total);
@@ -2079,7 +2217,7 @@ function finish(){
     '<li><span class="m-he" lang="he">'+c.he+'</span><span class="m-fr">'+c.fr+'</span></li>').join('');
   document.getElementById('retry-missed').classList.toggle('hide', !state.missed.length);
 }
-// Expose : render, versoHeFr, heFront, bigFr, formsHtml, noteHtml, exHtml, exActivate, exBind, frShort, ancreMarques, FORME_LBL — Utilise : state (99), he2tr (02), speak/updateSpeaker/speakCurrent (06), setupCardsMode/setupInputCard/animateFace (11), setupQuizCard/quizPrompt (12), sessSave (04), escapeHtml (01), SPK_SVG (07)
+// Expose : render, versoHeFr, ficheHtml, FICHES, heFront, bigFr, formsHtml, noteHtml, exHtml, exActivate, exBind, frShort, ancreMarques, FORME_LBL — Utilise : state (99), he2tr (02), speak/updateSpeaker/speakCurrent (06), setupCardsMode/setupInputCard/animateFace (11), setupQuizCard/quizPrompt (12), sessSave (04), escapeHtml (01), SPK_SVG (07)
 
 // ================= Rendu de la carte =================
 function frShort(card){ return card.fr.split(/[\/,]| ou /)[0].replace(/\([^)]*\)/g,'').trim() || card.fr; }
@@ -2194,9 +2332,16 @@ function exBind(el){
   el.addEventListener('click', e=>{ const t=hit(e); if(!t) return; e.preventDefault(); e.stopPropagation(); if(!handled) exActivate(t); });
 }
 
+// Carte → numéro de l'entrée de sa fiche, lu de fiches.json par init() (99) : le Worker de Kafekar
+// la sert sous /cartes/ ; ailleurs (GitHub Pages, fichier autonome) elle reste vide, sans lien.
+let FICHES={};
+function ficheHtml(card){
+  const e=FICHES[card.id];
+  return Number.isInteger(e) ? '<a class="fiche" href="/mot/'+e+'">Fiche</a>' : '';
+}
 function versoHeFr(card, note){
   return '<div class="rappel'+(card.cat==='Phrases'?' phrase':'')+'" lang="he">'+card.he+'</div>' + bigFr(card)
-    + '<div class="translit">'+(card.tr||he2tr(card.he))+'</div>' + formsHtml(card) + note + exHtml(card);
+    + '<div class="translit">'+(card.tr||he2tr(card.he))+'</div>' + formsHtml(card) + note + exHtml(card) + ficheHtml(card);
 }
 
 function render(){
@@ -2219,7 +2364,7 @@ function render(){
     let b = '<div class="big-he" lang="he">'+card.he+'</div>';
     b += '<div class="cursive-line" lang="he">'+card.he_plein+'</div>';
     b += '<div class="translit">'+(card.tr||he2tr(card.he))+'</div>';
-    b += formsHtml(card) + note + exHtml(card);
+    b += formsHtml(card) + note + exHtml(card) + ficheHtml(card);
     state.backHtml = b;
   }
 
@@ -2719,6 +2864,10 @@ document.getElementById('start').onclick=start;
 // Passage à la carte suivante : identique au mode saisie → on réutilise nextAfterInput.
 bindTap(document.getElementById('quiz-next'), nextAfterInput);
 exBind(document.getElementById('face-content'));
+// « Fiche » (10) suit son lien : le tap ne remonte pas au retournement de #flip (bindTap), qui l'annulerait.
+['pointerup','click'].forEach(t=>document.getElementById('face-content').addEventListener(t, e=>{
+  if(e.target.closest('.fiche')) e.stopPropagation();
+}));
 exBind(document.getElementById('feedback'));
 exBind(document.getElementById('quiz-ex'));
 exBind(document.getElementById('search-results'));
@@ -2785,8 +2934,9 @@ document.addEventListener('keydown', e=>{
   if(state.mode!=='input' || !state.answered) return;
   if(e.target && e.target.id==='answer-input') return;  // le champ gère son propre Enter
   // Un bouton focalisé (Corriger, Voir un exemple, Écouter…) gère Entrée/Espace
-  // lui-même — même garde que le QCM, sinon le bouton devient inatteignable au clavier.
-  if(e.target && e.target.tagName==='BUTTON') return;
+  // lui-même — même garde que le QCM, sinon le bouton devient inatteignable au clavier ;
+  // un lien focalisé (la navigation de l'en-tête, « Fiche ») aussi : Entrée le suit.
+  if(e.target && (e.target.tagName==='BUTTON' || e.target.tagName==='A')) return;
   if(e.key==='Enter' || e.code==='Space'){ e.preventDefault(); nextAfterInput(); }
 });
 
@@ -2811,12 +2961,15 @@ document.getElementById('exit').onclick=()=>{
   // chaque carte) : l'accueil le dit, pour que « Quitter » ne semble pas tout jeter.
   const n = state.idx + (state.answered?1:0);
   const note=document.getElementById('exit-note');
-  if(n>0){
-    note.textContent='Session interrompue — '+n+' réponse'+(n>1?'s':'')+' sur '
-      +state.total+' déjà comptée'+(n>1?'s':'')+' dans ta révision.';
-    note.classList.remove('hide');
+  if(state.session==='carte') finCarte();   // rien de compté, l'instantané de l'onglet reste
+  else {
+    if(n>0){
+      note.textContent='Session interrompue — '+n+' réponse'+(n>1?'s':'')+' sur '
+        +state.total+' déjà comptée'+(n>1?'s':'')+' dans ta révision.';
+      note.classList.remove('hide');
+    }
+    sessClear();
   }
-  sessClear();
   document.body.classList.remove('input-mode','quiz-mode');
   refreshSrsUi();
   document.getElementById('study').classList.remove('active');
@@ -2846,8 +2999,8 @@ document.addEventListener('keydown', e=>{
     const b=document.querySelectorAll('#quiz-choices .qc')[+e.key-1];
     if(b){ e.preventDefault(); b.click(); }
   } else if(state.answered && (e.key==='Enter' || e.code==='Space')){
-    // Un bouton focalisé (Corriger, Suivant…) gère Entrée/Espace lui-même.
-    if(e.target && e.target.tagName==='BUTTON') return;
+    // Un bouton focalisé (Corriger, Suivant…) gère Entrée/Espace lui-même ; un lien aussi.
+    if(e.target && (e.target.tagName==='BUTTON' || e.target.tagName==='A')) return;
     e.preventDefault(); nextAfterInput();
   }
 });
@@ -2920,12 +3073,36 @@ function showLoaderError(reason){
     init();
   };
 }
+// La navigation commune du site, sous Kafekar seulement (init, sur la réponse 200 de fiches.json) :
+// nav.navigation de l'en-tête, cachée et sans cibles dans la coquille, reçoit les href de NAVIGATION
+// (outils/src/kafekar/pages.rs), dans l'ordre de ses liens, et prend la place de la devise. Visible
+// sur chaque écran, séance comprise. Hors de la clôture, rien ne la montre (le fichier autonome).
+function navigationKafekar(){
+  const nav=document.querySelector('nav.navigation');
+  if(!nav) return;
+  const cibles=['/','/dico','/cartes/app.html'];
+  nav.querySelectorAll('a').forEach((a,i)=>{ a.href=cibles[i]; });
+  nav.hidden=false;
+  const devise=document.querySelector('.tagline .devise');
+  if(devise) devise.hidden=true;
+}
 async function init(){
   const loader=document.getElementById('loader');
+  // fiches.json (FICHES, 10), demandée avec les cartes sous Kafekar seulement (/cartes/, où le Worker
+  // la sert) : ailleurs (GitHub Pages) aucune requête ; illisible ou hors ligne, aucun lien « Fiche ».
+  // Sa réponse 200 montre aussi la navigation commune du site (navigationKafekar).
+  const fiches = location.pathname.startsWith('/cartes/')
+    ? fetch('./fiches.json').then(r=>{
+        if(r.status===200) navigationKafekar();
+        return r.ok ? r.json() : {};
+      }).catch(()=>({}))
+    : Promise.resolve({});
   try{
     const tB0=performance.now();
     const res = await fetch('./cards.json', {cache:'no-store'});
     if(!res.ok) throw new Error('HTTP '+res.status);
+    const f = await fiches;
+    if(f && typeof f==='object') FICHES=f;
     const tB1=performance.now();
     CARDS = (await res.json()).cartes;
     const tB2=performance.now();
@@ -2944,6 +3121,9 @@ async function init(){
     if(!bootResumed) document.getElementById('setup').classList.remove('hidden');
     const note=document.getElementById('count-note');
     note.textContent = CARDS.length + ' mots chargés';
+    // app.html?carte=<id> : cette carte seule (startCarte, 09) ; un id inconnu ou vide, le démarrage ordinaire.
+    const carte = CARDS.find(c=>c.id===new URLSearchParams(location.search).get('carte'));
+    if(carte) startCarte(carte);
   }catch(err){
     showLoaderError(err);
   }
