@@ -1050,7 +1050,7 @@ document.addEventListener('DOMContentLoaded', chartesSelecteurs);
 
 <header>
   <h1 class="brand"><span class="he" lang="he">כַּרְטִיסִים</span> · Flashcards</h1>
-  <div class="tagline"><span class="devise">Entraînement au vocabulaire hébreu</span><nav class="navigation" aria-label="Kafekar" hidden><a>Kafekar</a> <a>Dictionnaire</a> <a aria-current="page">Cartes</a></nav></div>
+  <div class="tagline"><span class="devise">Entraînement au vocabulaire hébreu</span><nav class="navigation" aria-label="Kafekar" hidden><a>Kafekar</a> <a>Dico</a> <a aria-current="page">Cartes</a> <a>Carnet</a></nav></div>
 </header>
 
 <div id="loader" class="loader" role="status"><div class="spin"></div><p id="loader-msg">Chargement du vocabulaire…</p></div>
@@ -3080,7 +3080,7 @@ function showLoaderError(reason){
 function navigationKafekar(){
   const nav=document.querySelector('nav.navigation');
   if(!nav) return;
-  const cibles=['/','/dico','/cartes/app.html'];
+  const cibles=['/','/dico','/cartes/app.html','/cartes/vocabulaire_hebreu.html'];
   nav.querySelectorAll('a').forEach((a,i)=>{ a.href=cibles[i]; });
   nav.hidden=false;
   const devise=document.querySelector('.tagline .devise');
