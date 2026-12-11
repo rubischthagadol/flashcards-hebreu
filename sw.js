@@ -31,7 +31,7 @@
  *    qui commence encore par `flashcards-hebreu-` (le filtre d'`activate`) — seul geste manuel.
  */
 /* ligne estampillée par le build — ne pas éditer la valeur (cf. en-tête) */
-const VERSION = 'v-44e0d106';
+const VERSION = 'v-190e5870';
 const CACHE = 'flashcards-hebreu-' + VERSION;
 
 const ASSETS = [
